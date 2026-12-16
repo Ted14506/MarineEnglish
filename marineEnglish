@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>士官長正規班入學測驗 - 英文線上刷題系統 (300題智慧全能版)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        military: {
+                            50: '#f4f6f4',
+                            100: '#e3e8e3',
+                            200: '#c7d2c8',
+                            300: '#a1b3a3',
+                            400: '#768f79',
+                            500: '#567259',
+                            600: '#425a45',
+                            700: '#354838',
+                            800: '#2c3b2e',
+                            900: '#243026',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            scroll-behavior: smooth;
+        }
+        .option-row {
+            transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-row:active:not(.locked) {
+            transform: scale(0.992);
+        }
+        /* 隱藏數字輸入框上下箭頭 */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        /* 語音播放動態波紋效果 */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.9); opacity: 0.8; }
+            50% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.8; }
+        }
+        .tts-playing {
+            animation: pulse-ring 1s infinite ease-in-out;
+            background-color: #0284c7 !important;
+            color: #ffffff !important;
+            border-color: #0284c7 !important;
+        }
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.6);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- 頂部主導覽列 -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-xs">
+        <div class="max-w-4xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="app.goHome()">
+                <div class="w-8 h-8 rounded-lg bg-military-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-bold text-sm sm:text-base leading-tight text-slate-900 dark:text-white truncate">士官長正規班入學測驗</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">英文題庫 1–300 題・智慧刷題系統</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1 sm:gap-2">
+                <button onclick="app.switchView('browse')" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 text-xs sm:text-sm font-medium transition" title="完整題庫瀏覽與翻譯">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">題庫總覽</span>
+                </button>
+                <button onclick="app.switchView('stats')" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 text-xs sm:text-sm font-medium transition relative" title="錯題本與學習覆蓋率">
+                    <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">錯題/統計</span>
+                    <span id="mistake-badge" class="hidden absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+                </button>
+                <button onclick="app.toggleTheme()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="切換深色/淺色模式">
+                    <i data-lucide="moon" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="sun" class="w-4 h-4 block dark:hidden text-slate-600"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6">
+
+        <!-- ================= 1. 首頁設定面板 ================= -->
+        <section id="view-home" class="space-y-4 sm:space-y-5">
+            <!-- 學習覆蓋率與統計卡片 -->
+            <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                        <i data-lucide="pie-chart" class="w-4 h-4 text-military-600 dark:text-military-400"></i>
+                        300 題全題庫刷題覆蓋進度
+                    </span>
+                    <span id="home-coverage-text" class="text-xs sm:text-sm font-extrabold text-military-600 dark:text-military-400">0 / 300 題 (0%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="home-coverage-bar" class="h-full bg-military-600 transition-all duration-500 rounded-full" style="width: 0%"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5 pt-1">
+                    <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">尚未出現題數</div>
+                        <div class="mt-0.5 flex items-baseline gap-1">
+                            <span id="home-unseen-count" class="text-lg sm:text-xl font-extrabold text-sky-600 dark:text-sky-400">300</span>
+                            <span class="text-xs text-slate-400">題</span>
+                        </div>
+                    </div>
+                    <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 cursor-pointer hover:border-rose-300 transition" onclick="app.switchView('stats')">
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">高錯率/錯題本</div>
+                        <div class="mt-0.5 flex items-baseline gap-1">
+                            <span id="home-mistake-count" class="text-lg sm:text-xl font-extrabold text-rose-600 dark:text-rose-400">0</span>
+                            <span class="text-xs text-slate-400">題</span>
+                        </div>
+                    </div>
+                    <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 cursor-pointer hover:border-emerald-300 transition" onclick="app.switchView('stats')">
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">累計完賽次數</div>
+                        <div class="mt-0.5 flex items-baseline gap-1">
+                            <span id="home-history-count" class="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400">0</span>
+                            <span class="text-xs text-slate-400">次</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 測驗設定表單 -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-bold text-base sm:text-lg flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-5 h-5 text-military-600 dark:text-military-400"></i>
+                        建立整卷測驗
+                    </h2>
+                    <span class="text-xs px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-medium flex items-center gap-1">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> 支援全題發音與翻譯輔助
+                    </span>
+                </div>
+
+                <div class="p-4 sm:p-6 space-y-6">
+                    <!-- 1. 出題演算法模式 -->
+                    <div class="space-y-2.5">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">1. 選擇抽題策略</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button type="button" onclick="app.selectMode('smart')" data-mode="smart" class="mode-card p-3.5 rounded-xl border-2 border-military-600 bg-military-50/70 dark:bg-military-900/30 text-left transition flex flex-col gap-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+                                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+                                        智慧優先抽題 (推薦)
+                                    </span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-military-600 indicator"></span>
+                                </div>
+                                <span class="text-xs text-slate-500 dark:text-slate-400">優先抽出「未做過 / 少出現」與「錯誤率高」的題目</span>
+                            </button>
+
+                            <button type="button" onclick="app.selectMode('mistakes_only')" data-mode="mistakes_only" class="mode-card p-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-left transition flex flex-col gap-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+                                        <i data-lucide="target" class="w-4 h-4 text-rose-500"></i>
+                                        純錯題加強複習
+                                    </span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-transparent indicator"></span>
+                                </div>
+                                <span class="text-xs text-slate-500 dark:text-slate-400">只針對錯題本內尚未精熟的題目進行特訓</span>
+                            </button>
+
+                            <button type="button" onclick="app.selectMode('sequential')" data-mode="sequential" class="mode-card p-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-left transition flex flex-col gap-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+                                        <i data-lucide="list-ordered" class="w-4 h-4 text-slate-500"></i>
+                                        依題號順序練習
+                                    </span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-transparent indicator"></span>
+                                </div>
+                                <span class="text-xs text-slate-500 dark:text-slate-400">按照題庫原始題號由小到大依序展開</span>
+                            </button>
+
+                            <button type="button" onclick="app.selectMode('random')" data-mode="random" class="mode-card p-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-left transition flex flex-col gap-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+                                        <i data-lucide="shuffle" class="w-4 h-4 text-indigo-500"></i>
+                                        完全均等隨機
+                                    </span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-transparent indicator"></span>
+                                </div>
+                                <span class="text-xs text-slate-500 dark:text-slate-400">不考慮歷史紀錄，所有題目機率完全均等</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. 題庫範圍 -->
+                    <div id="range-section" class="space-y-2.5">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">2. 選擇題號範圍</label>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="app.selectRange(1, 300, this)" class="range-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-military-600 text-white shadow-xs transition">全部 (1–300)</button>
+                            <button type="button" onclick="app.selectRange(1, 100, this)" class="range-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">1–100 題</button>
+                            <button type="button" onclick="app.selectRange(101, 200, this)" class="range-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">101–200 題</button>
+                            <button type="button" onclick="app.selectRange(201, 300, this)" class="range-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">201–300 題</button>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1">
+                            <span class="text-xs text-slate-500">自訂區間：第</span>
+                            <input type="number" id="range-start" value="1" min="1" max="300" onchange="app.customRangeChanged()" class="w-16 px-2.5 py-1.5 text-center text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-military-500">
+                            <span class="text-xs text-slate-500">題 至 第</span>
+                            <input type="number" id="range-end" value="300" min="1" max="300" onchange="app.customRangeChanged()" class="w-16 px-2.5 py-1.5 text-center text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-military-500">
+                            <span class="text-xs text-slate-500">題</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. 測驗題數 -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">3. 測驗題數 (一次整卷展開)</label>
+                            <span id="available-pool-hint" class="text-xs text-slate-500">目前範圍共 300 題</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="app.selectCount(10, this)" class="count-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">10 題</button>
+                            <button type="button" onclick="app.selectCount(20, this)" class="count-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-military-600 text-white shadow-xs transition">20 題</button>
+                            <button type="button" onclick="app.selectCount(50, this)" class="count-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">50 題</button>
+                            <button type="button" onclick="app.selectCount(100, this)" class="count-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">100 題</button>
+                            <button type="button" onclick="app.selectCount('all', this)" class="count-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">全部題目</button>
+                            <div class="flex items-center gap-1.5 ml-auto sm:ml-2">
+                                <span class="text-xs text-slate-500">自訂:</span>
+                                <input type="number" id="custom-count" value="20" min="1" max="300" oninput="app.customCountInput(this.value)" class="w-16 px-2.5 py-1.5 text-center text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-military-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. 測驗輔助功能開關 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <!-- 選項隨機打亂 -->
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 cursor-pointer select-none">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="shuffle" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+                                <div>
+                                    <div class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">選項打亂</div>
+                                    <div class="text-[10px] text-slate-500">防止死背位置</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" id="toggle-shuffle-options" checked class="w-4 h-4 accent-military-600 rounded cursor-pointer">
+                        </label>
+
+                        <!-- 即時對答案 vs 模擬考 -->
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 cursor-pointer select-none">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="zap" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                                <div>
+                                    <div class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">即時對答案</div>
+                                    <div class="text-[10px] text-slate-500">關閉則交卷批改</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" id="toggle-instant-feedback" checked class="w-4 h-4 accent-military-600 rounded cursor-pointer">
+                        </label>
+
+                        <!-- 預設開啟中文翻譯 -->
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 cursor-pointer select-none">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="languages" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                                <div>
+                                    <div class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">顯示中文翻譯</div>
+                                    <div class="text-[10px] text-slate-500">測驗中可隨時切換</div>
+                                </div>
+                            </div>
+                            <input type="checkbox" id="toggle-default-translation" class="w-4 h-4 accent-military-600 rounded cursor-pointer">
+                        </label>
+                    </div>
+
+                    <!-- 開始按鈕 -->
+                    <button type="button" onclick="app.startQuiz()" class="w-full py-3.5 px-6 rounded-xl bg-military-600 hover:bg-military-700 active:bg-military-800 text-white font-bold text-base shadow-md shadow-military-600/20 transition flex items-center justify-center gap-2">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                        展開整份試卷開始測驗
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 2. 整份試卷長頁面作答畫面 ================= -->
+        <section id="view-quiz" class="hidden space-y-4 pb-12">
+            <!-- 黏性頂部工具列 (Sticky Quiz Toolbar) -->
+            <div class="sticky top-14 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md p-3 sm:p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <button onclick="app.confirmQuitQuiz()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold flex items-center gap-1 transition">
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 返回
+                        </button>
+                        <span id="quiz-mode-badge" class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-military-50 dark:bg-military-900/40 text-military-700 dark:text-military-300 text-xs font-bold">智慧優先</span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
+                            已作答 <span id="quiz-answered-count" class="text-military-600 dark:text-military-400">0</span> / <span id="quiz-total-num">20</span> 題
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <!-- 語速切換按鈕 -->
+                        <button type="button" onclick="app.cycleSpeechRate()" id="btn-speech-rate" class="px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/70 text-xs font-bold flex items-center gap-1 transition" title="切換英文朗讀語速">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                            <span id="speech-rate-label">1.0x</span>
+                        </button>
+
+                        <!-- 中文翻譯即時開關按鈕 -->
+                        <button type="button" onclick="app.toggleQuizTranslation()" id="btn-quiz-translate" class="px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1 transition">
+                            <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+                            <span id="translate-btn-label">翻譯: 關</span>
+                        </button>
+
+                        <!-- 題號跳轉抽屜開關 -->
+                        <button type="button" onclick="app.toggleQuestionGrid()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center gap-1 transition">
+                            <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+                            <span class="hidden xs:inline">題號</span>
+                        </button>
+
+                        <!-- 計時器 -->
+                        <span class="font-mono text-xs font-bold text-slate-500 dark:text-slate-400 pl-1">
+                            <span id="quiz-timer">00:00</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 整份試卷作答進度條 -->
+                <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-military-600 transition-all duration-300 rounded-full" style="width: 0%"></div>
+                </div>
+
+                <!-- 快速跳題導覽面板 (可折疊) -->
+                <div id="question-grid-panel" class="hidden pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-semibold text-slate-500">點擊題號快速滑動至該題</span>
+                        <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-slate-200 dark:bg-slate-700 inline-block"></i>未答</span>
+                            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-military-600 inline-block"></i>已答</span>
+                        </div>
+                    </div>
+                    <div id="question-grid-buttons" class="grid grid-cols-8 sm:grid-cols-12 gap-1.5 max-h-36 overflow-y-auto p-0.5">
+                        <!-- 動態生成題號快速跳轉按鈕 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 交卷後頂部成績總結橫幅 (交卷後顯示於同一頁最上方，方便直接往下檢討) -->
+            <div id="quiz-result-banner" class="hidden bg-white dark:bg-slate-900 rounded-2xl border-2 border-military-600 shadow-md overflow-hidden">
+                <div class="bg-military-600 text-white p-5 text-center space-y-1.5">
+                    <p class="text-xs uppercase tracking-widest opacity-85">測驗批改完成</p>
+                    <div class="text-4xl sm:text-5xl font-extrabold">
+                        <span id="res-score">0</span><span class="text-lg font-normal opacity-85 ml-1">分</span>
+                    </div>
+                    <p id="res-subtitle" class="text-xs sm:text-sm opacity-90">答對 0 / 20 題 ・ 耗時 00:00</p>
+                </div>
+                <div class="p-4 space-y-3">
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40">
+                            <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">答對</div>
+                            <div id="res-correct" class="text-lg font-extrabold text-emerald-700 dark:text-emerald-300">0</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40">
+                            <div class="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">答錯/未答</div>
+                            <div id="res-wrong" class="text-lg font-extrabold text-rose-700 dark:text-rose-300">0</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                            <div class="text-[11px] text-slate-500 font-semibold">正確率</div>
+                            <div id="res-accuracy" class="text-lg font-extrabold text-slate-800 dark:text-slate-200">0%</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-xs font-bold text-rose-700 dark:text-rose-300 cursor-pointer select-none">
+                            <input type="checkbox" id="filter-wrong-only-exam" onchange="app.toggleWrongOnlyInExam()" class="rounded accent-rose-600">
+                            只看答錯題目
+                        </label>
+                        <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+                            <button id="btn-retry-wrong" onclick="app.retryCurrentWrong()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition flex items-center gap-1">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 重練本次錯題
+                            </button>
+                            <button onclick="app.switchView('home')" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 text-xs font-bold transition">
+                                返回首頁
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 整份試卷所有題目垂直展開容器 -->
+            <div id="exam-questions-stream" class="space-y-4">
+                <!-- 動態一次渲染所有抽出的題目卡片 -->
+            </div>
+
+            <!-- 試卷最下方送出按鈕區 -->
+            <div id="exam-bottom-submit-area" class="pt-4 pb-6 space-y-3">
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-3">
+                    <p id="bottom-status-hint" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                        已滑動至試卷底部，確認作答無誤後即可送出考卷。
+                    </p>
+                    <button type="button" onclick="app.submitQuiz()" class="w-full py-4 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        測驗完畢，送出考卷
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 3. 題庫總覽與搜尋 ================= -->
+        <section id="view-browse" class="hidden space-y-4">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-bold text-base sm:text-lg flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-5 h-5 text-military-600"></i> 完整題庫總覽 (1–300題)
+                    </h2>
+                    <button onclick="app.switchView('home')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-200 transition">返回首頁</button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="browse-search-input" oninput="app.renderBrowseList()" placeholder="搜尋題號、英文單字或中文翻譯..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-military-500">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer select-none">
+                            <input type="checkbox" id="browse-show-trans" checked onchange="app.renderBrowseList()" class="rounded accent-military-600">
+                            顯示翻譯
+                        </label>
+                        <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer select-none">
+                            <input type="checkbox" id="browse-hide-answers" onchange="app.renderBrowseList()" class="rounded accent-military-600">
+                            隱藏答案
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div id="browse-list-container" class="space-y-3">
+                <!-- 動態渲染題庫卡片 -->
+            </div>
+        </section>
+
+        <!-- ================= 4. 錯題本與學習統計 ================= -->
+        <section id="view-stats" class="hidden space-y-5">
+            <div class="flex items-center justify-between">
+                <h2 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="bar-chart-2" class="w-5 h-5 text-military-600"></i> 錯題本與刷題統計
+                </h2>
+                <button onclick="app.switchView('home')" class="text-xs px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-medium">返回首頁</button>
+            </div>
+
+            <!-- 出現頻率與覆蓋率管理 -->
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-0.5">
+                    <div class="text-sm font-bold text-slate-800 dark:text-slate-200">智慧抽題記憶庫</div>
+                    <p id="stats-coverage-detail" class="text-xs text-slate-500">已出現過 0 / 300 題，系統會自動優先抽出未做過與高錯率題目。</p>
+                </div>
+                <button onclick="app.resetSeenStats()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 text-xs font-semibold transition">
+                    重置出現次數紀錄
+                </button>
+            </div>
+
+            <!-- 錯題本區塊 -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-sm sm:text-base text-rose-600 dark:text-rose-400">個人錯題本 (依錯誤率排序)</span>
+                        <span id="stats-mistake-badge" class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-xs font-bold">0 題</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="app.startMistakePracticeNow()" id="btn-practice-all-mistakes" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition flex items-center gap-1">
+                            <i data-lucide="play" class="w-3.5 h-3.5"></i> 一鍵刷錯題
+                        </button>
+                        <button onclick="app.clearMistakes()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 text-xs font-medium transition">清空錯題</button>
+                    </div>
+                </div>
+                <div id="stats-mistake-list" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-96 overflow-y-auto">
+                    <!-- 動態生成錯題清單 -->
+                </div>
+            </div>
+
+            <!-- 歷史測驗紀錄 -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <span class="font-bold text-sm sm:text-base">歷史測驗紀錄</span>
+                    <button onclick="app.clearHistory()" class="text-xs text-slate-400 hover:text-rose-500 transition">清除紀錄</button>
+                </div>
+                <div id="stats-history-list" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-80 overflow-y-auto">
+                    <!-- 動態生成測驗紀錄 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 自訂提示框 -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-5 shadow-xl space-y-4">
+            <h3 id="modal-title" class="font-bold text-base text-slate-900 dark:text-white">提示</h3>
+            <p id="modal-message" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            <div id="modal-actions" class="flex flex-wrap justify-end gap-2 pt-2">
+                <button id="modal-extra" class="hidden px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs sm:text-sm font-bold">跳至未答題</button>
+                <button id="modal-cancel" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium">取消</button>
+                <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-military-600 text-white text-xs sm:text-sm font-bold">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // 士官長正規班入學測驗題庫 (英文 1 - 300 題完整資料 + 繁體中文翻譯)
+        // ============================================================================
+        const QUESTION_BANK = [
+            { id: 1, q: "Jennifer helps sick people. She's a nurse; nurse is her ________.", zh: "珍妮佛幫助生病的人。她是一名護士；護士是她的「工作」。", ans: "A", opts: { A: "job", B: "people", C: "interests", D: "time" }, optZh: { A: "工作", B: "人們", C: "興趣", D: "時間" } },
+            { id: 2, q: "Linda makes airline and hotel ________ for other people. She's a travel agent.", zh: "琳達幫別人預訂機票和飯店「訂位」。她是旅行社專員。", ans: "C", opts: { A: "respect", B: "reference", C: "reservation", D: "recommend" }, optZh: { A: "尊敬", B: "參考", C: "預訂/訂位", D: "推薦" } },
+            { id: 3, q: "I work in a ________. I'm a waiter. That's my job.", zh: "我在一家「餐廳」工作。我是服務生，那是我的工作。", ans: "B", opts: { A: "garage", B: "restaurant", C: "office", D: "parking lot" }, optZh: { A: "車庫", B: "餐廳", C: "辦公室", D: "停車場" } },
+            { id: 4, q: "Carol works in a ________. She cashes checks and sells money orders.", ans: "D", zh: "卡蘿在一家「銀行」工作。她兌現支票並出售匯票。", opts: { A: "department store", B: "park", C: "restaurant", D: "bank" }, optZh: { A: "百貨公司", B: "公園", C: "餐廳", D: "銀行" } },
+            { id: 5, q: "Circle, squares, triangles, are the so-called ________.", zh: "圓形、正方形、三角形，就是所謂的「形狀」。", ans: "B", opts: { A: "colors", B: "shapes", C: "sizes", D: "space" }, optZh: { A: "顏色", B: "形狀", C: "尺寸", D: "空間" } },
+            { id: 6, q: "Mrs. Murphy: Please ________ these shapes in your notebook.", zh: "墨菲太太：請在你的筆記本上「畫出」這些形狀。", ans: "B", opts: { A: "dress", B: "draw", C: "give", D: "send" }, optZh: { A: "穿著", B: "畫", C: "給予", D: "寄送" } },
+            { id: 7, q: "Mrs. Smith: Jim, please ________ a triangle. Jim: A triangle is a shape with three sides.", zh: "史密斯太太：吉姆，請「描述」三角形。吉姆：三角形是有三條邊的形狀。", ans: "A", opts: { A: "describe", B: "subscribe", C: "prescribe", D: "preclude" }, optZh: { A: "描述", B: "訂閱", C: "開處方", D: "排除" } },
+            { id: 8, q: "Mrs. Smith: Linda, please ________ squares and rectangle. Linda: A rectangle has two short sides and tow long sides. The sides of a square are ________.", zh: "史密斯太太：琳達，請「比較」正方形和長方形。琳達：長方形有兩條短邊和兩條長邊。", ans: "C", opts: { A: "contrast", B: "commute", C: "compare", D: "construct" }, optZh: { A: "對比", B: "通勤", C: "比較", D: "建造" } },
+            { id: 9, q: "Jim and Linda study numbers and shapes in their ________ class.", zh: "吉姆和琳達在他們的「數學」課上學習數字和形狀。", ans: "D", opts: { A: "English", B: "Geography", C: "History", D: "Mathematics" }, optZh: { A: "英文", B: "地理", C: "歷史", D: "數學" } },
+            { id: 10, q: "It's eleven fifty. The children are hungry now. They want ________ now.", zh: "現在是十一點五十分。孩子們現在餓了，他們現在想吃「午餐」。", ans: "B", opts: { A: "breakfast", B: "lunch", C: "dinner", D: "brunch" }, optZh: { A: "早餐", B: "午餐", C: "晚餐", D: "早午餐" } },
+            { id: 11, q: "Jack has a new ________. He bought it yesterday. Now Jack can walk in the rain.", zh: "傑克有一件新「雨衣」。他昨天買的，現在傑克可以在雨中行走了。", ans: "C", opts: { A: "fur", B: "jacket", C: "raincoat", D: "hat" }, optZh: { A: "毛皮", B: "夾克", C: "雨衣", D: "帽子" } },
+            { id: 12, q: "Last week, Jimmy flew to Florida and ________ some pictures on the plane.", zh: "上週，吉米飛往佛羅里達並在飛機上「拍了」一些照片。", ans: "B", opts: { A: "brought", B: "took", C: "forgot", D: "remembered" }, optZh: { A: "帶來", B: "拍攝/拿", C: "忘記", D: "記得" } },
+            { id: 13, q: "After dinner, the dishes were very ________. Mom wanted me to wash ________.", zh: "晚餐後，盤子非常「髒」。媽媽要我去洗碗。", ans: "B", opts: { A: "light", B: "dirty", C: "heavy", D: "clean" }, optZh: { A: "輕的", B: "髒的", C: "重的", D: "乾淨的" } },
+            { id: 14, q: "One customer ________ a pie and a ________.", zh: "一位顧客「點了」一份派和一杯飲料。", ans: "A", opts: { A: "ordered", B: "washed", C: "studied", D: "dressed" }, optZh: { A: "點餐", B: "清洗", C: "學習", D: "穿著" } },
+            { id: 15, q: "I am reading two books. ________ books are good.", zh: "我正在讀兩本書。「兩本」書都很好看。", ans: "C", opts: { A: "Any", B: "All", C: "Both", D: "Every" }, optZh: { A: "任何", B: "全部(三者以上)", C: "兩者都", D: "每一個" } },
+            { id: 16, q: "Mom bought two jackets for me. One is red, and ________ is blue.", zh: "媽媽幫我買了兩件夾克。一件是紅色的，「另一件」是藍色的。", ans: "D", opts: { A: "one", B: "a", C: "other", D: "the other" }, optZh: { A: "一個", B: "一", C: "其他的", D: "另一個(兩者中)" } },
+            { id: 17, q: "Hot is the ________ of cold.", zh: "熱是冷的「相反詞」。", ans: "A", opts: { A: "opposite", B: "same", C: "different", D: "good" }, optZh: { A: "相反/對立面", B: "相同的", C: "不同的", D: "好的" } },
+            { id: 18, q: "The black belt is not like the white belt. The belts are not ________.", zh: "黑腰帶不像白腰帶。這兩條腰帶不「相像」。", ans: "A", opts: { A: "alike", B: "different", C: "same", D: "like" }, optZh: { A: "相像的(表語)", B: "不同的", C: "相同的", D: "像(介系詞)" } },
+            { id: 19, q: "Mark: Is that man your doctor? Kent: No, that is tall. My doctor is ________.", zh: "馬克：那位男士是你的醫生嗎？肯特：不，那個人很高。我的醫生很「矮」。", ans: "D", opts: { A: "thin", B: "long", C: "lazy", D: "short" }, optZh: { A: "瘦的", B: "長的", C: "懶惰的", D: "矮的/短的" } },
+            { id: 20, q: "________ is the opposite of top.", zh: "「底部」是頂部的相反詞。", ans: "D", opts: { A: "Center", B: "Left", C: "Right", D: "Bottom" }, optZh: { A: "中心", B: "左邊", C: "右邊", D: "底部" } },
+            { id: 21, q: "Look at the picture. The ________ is between the top and the bottom.", zh: "看這張圖片。「中心」位於頂部和底部之間。", ans: "A", opts: { A: "Center", B: "corner", C: "angle", D: "side" }, optZh: { A: "中心", B: "角落", C: "角度", D: "側邊" } },
+            { id: 22, q: "The line on the outside of a circle is called the ________.", zh: "圓形外部的那條線稱為「圓周」。", ans: "C", opts: { A: "diameter", B: "radius", C: "circumference", D: "center" }, optZh: { A: "直徑", B: "半徑", C: "圓周", D: "圓心" } },
+            { id: 23, q: "The line from one side of a circle to the other side is the ________. It touches the center of the circle.", zh: "從圓的一側到另一側的線是「直徑」。它會經過圓心。", ans: "A", opts: { A: "diameter", B: "radius", C: "circumference", D: "center" }, optZh: { A: "直徑", B: "半徑", C: "圓周", D: "圓心" } },
+            { id: 24, q: "We call the line from the outside of a circle to the center of circle the ________.", zh: "我們把從圓周到圓心的線稱為「半徑」。", ans: "B", opts: { A: "diameter", B: "radius", C: "circumference", D: "center" }, optZh: { A: "直徑", B: "半徑", C: "圓周", D: "圓心" } },
+            { id: 25, q: "I ________ the problem, so I can work and solve it.", zh: "我「理解」這個問題，所以我可以運算並解決它。", ans: "A", opts: { A: "understand", B: "mistake", C: "mean", D: "forget" }, optZh: { A: "理解", B: "弄錯", C: "意指", D: "忘記" } },
+            { id: 26, q: "Your answer is correct. You didn't make an error, so you didn't make a ________.", zh: "你的答案是正確的。你沒有犯錯，所以你沒有犯下「錯誤」。", ans: "A", opts: { A: "mistake", B: "reason", C: "plan", D: "group" }, optZh: { A: "錯誤", B: "原因", C: "計畫", D: "團體" } },
+            { id: 27, q: "A ________ line is not a straight line.", zh: "「彎曲的」線不是直線。", ans: "A", opts: { A: "curved", B: "single", C: "clean", D: "yellow" }, optZh: { A: "彎曲的", B: "單一的", C: "乾淨的", D: "黃色的" } },
+            { id: 28, q: "This problem is ________. I don't know the answer.", zh: "這個問題很「難」。我不知道答案。", ans: "B", opts: { A: "easy", B: "hard", C: "sorry", D: "fast" }, optZh: { A: "簡單的", B: "困難的", C: "抱歉的", D: "快速的" } },
+            { id: 29, q: "Kelly: What's your ________? Sue: I made 98. It was an easy test.", zh: "凱莉：你的「分數」是多少？蘇：我考了98分。這是個簡單的測驗。", ans: "D", opts: { A: "plan", B: "stationary", C: "truck", D: "score" }, optZh: { A: "計畫", B: "文具", C: "卡車", D: "分數" } },
+            { id: 30, q: "I'm a ________. My job is hard, but I like it. I fly a small plane over the ________.", zh: "我是一名「飛行員」。我的工作很辛苦但我喜歡，我駕駛小飛機。", ans: "C", opts: { A: "teacher", B: "lawyer", C: "pilot", D: "farmer" }, optZh: { A: "老師", B: "律師", C: "飛行員", D: "農夫" } },
+            { id: 31, q: "It is 5:15 p.m., and Jan is in the kitchen.", zh: "現在是下午 5:15，珍在廚房裡。（推論：珍正在煮晚餐）", ans: "D", opts: { A: "Jan is watching TV.", B: "Jan is taking a bath.", C: "Jan is playing tennis.", D: "Jan is cooking dinner." }, optZh: { A: "珍在看電視", B: "珍在洗澡", C: "珍在打網球", D: "珍在煮晚餐" } },
+            { id: 32, q: "We need to eat fruit and ________ every day to stay ________.", zh: "我們每天需要吃水果和「蔬菜」來保持健康。", ans: "A", opts: { A: "vegetables", B: "cokes", C: "cookies", D: "cook" }, optZh: { A: "蔬菜", B: "可樂", C: "餅乾", D: "廚師/煮" } },
+            { id: 33, q: "Two and one ________ three.", zh: "二加一「等於」三。", ans: "D", opts: { A: "matches", B: "believes", C: "talks", D: "equals" }, optZh: { A: "配對", B: "相信", C: "說話", D: "等於" } },
+            { id: 34, q: "We add two and five, and the ________ are seven.", zh: "我們把二和五相加，「總和」是七。", ans: "A", opts: { A: "total", B: "question", C: "key", D: "math" }, optZh: { A: "總數/總和", B: "問題", C: "鑰匙/關鍵", D: "數學" } },
+            { id: 35, q: "If you ________ one from nine, the answer is eight.", zh: "如果你從九「減去」一，答案是八。", ans: "B", opts: { A: "add", B: "subtract", C: "match", D: "equal" }, optZh: { A: "加", B: "減去", C: "配對", D: "等於" } },
+            { id: 36, q: "Five ________ five equals twenty-five.", zh: "五「乘以」五等於二十五。", ans: "C", opts: { A: "adds", B: "subtracts", C: "times", D: "divides" }, optZh: { A: "加", B: "減", C: "乘以", D: "除以" } },
+            { id: 37, q: "Six divided by two is ________.", zh: "六除以二是「三」。", ans: "B", opts: { A: "two", B: "three", C: "four", D: "five" }, optZh: { A: "二", B: "三", C: "四", D: "五" } },
+            { id: 38, q: "The ________ of each apple is 20 cents; and the total will be 60 cents.", zh: "每顆蘋果的「價格」是 20 美分；總計會是 60 美分。", ans: "A", opts: { A: "price", B: "money", C: "cash", D: "credit" }, optZh: { A: "價格", B: "錢", C: "現金", D: "信用" } },
+            { id: 39, q: "Mom ________ the cake into 16 pieces. She will give a piece to every child at the party.", zh: "媽媽把蛋糕「分成」16 塊。她會給派對上的每個孩子一塊。", ans: "A", opts: { A: "divides", B: "subtracts", C: "adds", D: "multiplies" }, optZh: { A: "分割/除以", B: "減去", C: "增加", D: "乘以" } },
+            { id: 40, q: "Today is ________, but it was cold yesterday.", zh: "今天很「熱」，但昨天很冷。", ans: "C", opts: { A: "freezing", B: "fat", C: "hot", D: "tall" }, optZh: { A: "冰凍的", B: "胖的", C: "炎熱的", D: "高的" } },
+            { id: 41, q: "I need some paper. Do you have ________?", zh: "我需要一些紙。你有「任何(紙)」嗎？(疑問句用 any)", ans: "C", opts: { A: "these", B: "one", C: "any", D: "both" }, optZh: { A: "這些", B: "一個", C: "任何", D: "兩者" } },
+            { id: 42, q: "Choose a correct sentence:", zh: "選出正確的句子：「他十五歲。」(He's fifteen. 或 He is fifteen years old.)", ans: "A", opts: { A: "He's fifteen.", B: "He has fifteen years.", C: "He's fifteen year old.", D: "He is fifteen old." }, optZh: { A: "他十五歲(正確)", B: "文法錯誤", C: "year 漏加 s", D: "文法錯誤" } },
+            { id: 43, q: "A ________ is not an animal.", zh: "「葉子」不是一種動物。", ans: "C", opts: { A: "dog", B: "cat", C: "leaf", D: "bird" }, optZh: { A: "狗", B: "貓", C: "葉子", D: "鳥" } },
+            { id: 44, q: "Did you lock the ________ door?", zh: "你鎖上「後」門了嗎？", ans: "A", opts: { A: "back", B: "low", C: "high", D: "by" }, optZh: { A: "後面的", B: "低的", C: "高的", D: "在旁邊" } },
+            { id: 45, q: "The ________ is the top of the house.", zh: "「屋頂」是房子的最頂端。", ans: "D", opts: { A: "garage", B: "fence", C: "yard", D: "roof" }, optZh: { A: "車庫", B: "圍籬", C: "院子", D: "屋頂" } },
+            { id: 46, q: "The children had to ________ home in the rain.", zh: "孩子們不得不在雨中「跑」回家。(had to 後接原形動詞)", ans: "A", opts: { A: "run", B: "ran", C: "climb", D: "climbed" }, optZh: { A: "跑(原形)", B: "跑(過去式)", C: "爬(原形)", D: "爬(過去式)" } },
+            { id: 47, q: "We ________ to the top of the tree in the back yard yesterday.", zh: "我們昨天「爬」到了後院那棵樹的樹頂。(yesterday 用過去式)", ans: "D", opts: { A: "run", B: "ran", C: "climb", D: "climbed" }, optZh: { A: "跑(原形)", B: "跑(過去式)", C: "爬(原形)", D: "爬(過去式)" } },
+            { id: 48, q: "In the ________, I lived in California; but now I live in New York.", zh: "在「過去」，我住在加州；但現在我住在紐約。", ans: "B", opts: { A: "future", B: "past", C: "before", D: "after" }, optZh: { A: "未來", B: "過去", C: "以前", D: "之後" } },
+            { id: 49, q: "Dan was sick yesterday, so he didn't go to school. He is still not ________.", zh: "丹昨天生病了所以沒去上學。他今天仍然沒有「出席」。", ans: "A", opts: { A: "present", B: "absent", C: "angry", D: "ill" }, optZh: { A: "出席的/在場的", B: "缺席的", C: "生氣的", D: "生病的" } },
+            { id: 50, q: "Don't go to the front door; you must deliver the package in the ________, at the back of the building.", zh: "不要去前門；你必須把包裹送到大樓後方的「後門/後方」。", ans: "D", opts: { A: "past", B: "middle", C: "sidewalk", D: "rear" }, optZh: { A: "過去", B: "中間", C: "人行道", D: "後方/背面" } },
+            { id: 51, q: "It's day on one side of the ________ now. On the other side, it's night.", zh: "現在「地球」的一側是白天，另一側則是黑夜。", ans: "B", opts: { A: "front", B: "earth", C: "ground", D: "hospital" }, optZh: { A: "前面", B: "地球", C: "地面", D: "醫院" } },
+            { id: 52, q: "We can see million of ________ in the sky at night.", zh: "我們在夜晚的天空中可以看到數以百萬計的「星星」。", ans: "A", opts: { A: "stars", B: "moons", C: "lights", D: "winds" }, optZh: { A: "星星", B: "月亮", C: "燈光", D: "風" } },
+            { id: 53, q: "We have some nice ________ in our living room.", zh: "我們客廳裡有一些很棒的「家具」。", ans: "C", opts: { A: "beds", B: "cooks", C: "furniture", D: "bread" }, optZh: { A: "床", B: "廚師", C: "家具(不可數)", D: "麵包" } },
+            { id: 54, q: "The sofa is also called ________.", zh: "沙發也被稱為「長沙發 (couch)」。", ans: "A", opts: { A: "couch", B: "television", C: "table", D: "machine" }, optZh: { A: "長沙發", B: "電視", C: "桌子", D: "機器" } },
+            { id: 55, q: "There are many books in our bookcase. The bookcase has six ________.", zh: "我們的書櫃裡有很多書。這個書櫃有六層「架子」。", ans: "D", opts: { A: "stories", B: "charts", C: "covers", D: "shelves" }, optZh: { A: "故事/樓層", B: "圖表", C: "封面", D: "架子(shelf複數)" } },
+            { id: 56, q: "Mark's cat is lying on the rug. It's also called a ________.", zh: "馬克的貓正躺在小地毯上。它也被稱為「地毯 (carpet)」。", ans: "B", opts: { A: "drapes", B: "carpet", C: "ceiling", D: "lamps" }, optZh: { A: "窗簾", B: "地毯", C: "天花板", D: "檯燈" } },
+            { id: 57, q: "We keep clean dishes in the ________.", zh: "我們把乾淨的碗盤放在「櫥櫃」裡。", ans: "A", opts: { A: "cabinet", B: "opener", C: "sink", D: "pot" }, optZh: { A: "櫥櫃", B: "開罐器", C: "水槽", D: "鍋子" } },
+            { id: 58, q: "The teacher asked the students put their pens and papers in the ________ under the desk.", zh: "老師要求學生把筆和紙放進書桌底下的「抽屜」裡。", ans: "A", opts: { A: "drawer", B: "refrigerator", C: "oven", D: "shelf" }, optZh: { A: "抽屜", B: "冰箱", C: "烤箱", D: "架子" } },
+            { id: 59, q: "We cook the chicken in the ________.", zh: "我們在「爐子/烤箱」上烹煮雞肉。", ans: "D", opts: { A: "faucet", B: "towel", C: "sink", D: "stove" }, optZh: { A: "水龍頭", B: "毛巾", C: "水槽", D: "爐子" } },
+            { id: 60, q: "This is a ________. We put a lot of food in it to keep it fresh.", zh: "這是一台「冰箱」。我們放很多食物在裡面以保持新鮮。", ans: "D", opts: { A: "recorder machine", B: "washing", C: "micro oven", D: "refrigerator" }, optZh: { A: "錄音機", B: "洗滌", C: "微波爐", D: "冰箱" } },
+            { id: 61, q: "The man stood ________ the taxi for a minute.", zh: "那名男子在計程車「旁邊」站了一分鐘。", ans: "B", opts: { A: "buy", B: "by", C: "back", D: "below" }, optZh: { A: "買", B: "在旁邊", C: "後面", D: "在下面" } },
+            { id: 62, q: "He watched the boats on the ________.", zh: "他看著「河」上的船隻。", ans: "A", opts: { A: "river", B: "grass", C: "fence", D: "sky" }, optZh: { A: "河流", B: "草地", C: "圍籬", D: "天空" } },
+            { id: 63, q: "A little boy was playing in the ________.", zh: "一個小男孩正在「院子」裡玩耍。", ans: "C", opts: { A: "world", B: "land", C: "yard", D: "earth" }, optZh: { A: "世界", B: "陸地", C: "院子", D: "地球" } },
+            { id: 64, q: "Sometimes we like to eat some ________ at 10:00 p.m.", zh: "有時候我們喜歡在晚上十點吃一些「點心/宵夜」。", ans: "D", opts: { A: "breakfast", B: "lunch", C: "dinner", D: "snacks" }, optZh: { A: "早餐", B: "午餐", C: "晚餐", D: "點心/零食" } },
+            { id: 65, q: "At night, father likes to read with the ________ on the end table.", zh: "到了晚上，父親喜歡開著茶几上的「檯燈」閱讀。", ans: "B", opts: { A: "oven", B: "lamp", C: "sink", D: "carpet" }, optZh: { A: "烤箱", B: "檯燈", C: "水槽", D: "地毯" } },
+            { id: 66, q: "I'm going to turn on the ________; it's getting hot.", zh: "我要打開「電風扇」；天氣變熱了。", ans: "C", opts: { A: "lamp", B: "table", C: "fan", D: "faucet" }, optZh: { A: "檯燈", B: "桌子", C: "電風扇", D: "水龍頭" } },
+            { id: 67, q: "Mom likes to cook on the ________ she bought from the supermarket.", zh: "媽媽喜歡用她從超市買來的「爐子」做飯。", ans: "B", opts: { A: "store", B: "stove", C: "square", D: "shop" }, optZh: { A: "商店", B: "爐子", C: "正方形/廣場", D: "商店" } },
+            { id: 68, q: "Hot and cold water come from the ________. It's really clean and convenient.", zh: "冷熱水從「水龍頭」流出來。它真的很乾淨又方便。", ans: "A", opts: { A: "faucet", B: "fan", C: "folder", D: "drawer" }, optZh: { A: "水龍頭", B: "電風扇", C: "資料夾", D: "抽屜" } },
+            { id: 69, q: "My sister will be in France on vacation, and I'll have to send them some ________ I took from California. They are so beautiful.", zh: "我姊姊要去法國度假，我得寄一些我在加州拍的「照片」給他們。它們真漂亮。", ans: "D", opts: { A: "refrigerator", B: "floor", C: "cabinet", D: "pictures" }, optZh: { A: "冰箱", B: "地板", C: "櫥櫃", D: "照片" } },
+            { id: 70, q: "My family eat three ________ a day. They are breakfast, lunch, and dinner.", zh: "我們家一天吃三「餐」，分別是早餐、午餐和晚餐。", ans: "B", opts: { A: "malls", B: "meals", C: "meat", D: "milk" }, optZh: { A: "購物中心", B: "餐", C: "肉類", D: "牛奶" } },
+            { id: 71, q: "Sybil will go to Europe this summer. She bought a plane ________ to London. She will be there for about two weeks.", zh: "西比爾今年夏天要去歐洲。她買了一張飛往倫敦的機「票」。她將在那裡待大約兩週。", ans: "A", opts: { A: "ticket", B: "baggage", C: "credit card", D: "check" }, optZh: { A: "票", B: "行李", C: "信用卡", D: "支票" } },
+            { id: 72, q: "My sister and I went to a ________ and sent mails to our friends in States.", zh: "我和姊姊去了一家「郵局」，寄信給我們在美國的朋友。", ans: "D", opts: { A: "department store", B: "bank", C: "grocery store", D: "post office" }, optZh: { A: "百貨公司", B: "銀行", C: "雜貨店", D: "郵局" } },
+            { id: 73, q: "Jim and Jane went to a ________ to buy some ice cream and bread.", zh: "吉姆和珍去了一家「雜貨店/超市」買一些冰淇淋和麵包。", ans: "B", opts: { A: "post office", B: "grocery store", C: "court", D: "school" }, optZh: { A: "郵局", B: "雜貨店/超市", C: "法院/球場", D: "學校" } },
+            { id: 74, q: "Alice will be fifteen years old next year. How old is she this year?", zh: "愛麗絲明年就十五歲了。她今年幾歲？（十四歲）", ans: "C", opts: { A: "twelve", B: "thirteen", C: "fourteen", D: "sixteen" }, optZh: { A: "十二", B: "十三", C: "十四", D: "十六" } },
+            { id: 75, q: "Water ________ at 0°C.", zh: "水在攝氏零度時「結冰」。", ans: "C", opts: { A: "liquefies", B: "changes", C: "freezes", D: "froze" }, optZh: { A: "液化", B: "改變", C: "結冰(現在式)", D: "結冰(過去式)" } },
+            { id: 76, q: "The doctor is putting a ________ in his mouth to take his temperature.", zh: "醫生正把一支「溫度計」放進他嘴裡量體溫。", ans: "D", opts: { A: "diameter", B: "kilometer", C: "barometer", D: "thermometer" }, optZh: { A: "直徑", B: "公里", C: "氣壓計", D: "溫度計" } },
+            { id: 77, q: "Water ________ at 100°C.", zh: "水在攝氏一百度時「沸騰」。", ans: "A", opts: { A: "boils", B: "freezes", C: "loses", D: "changes" }, optZh: { A: "沸騰", B: "結冰", C: "失去", D: "改變" } },
+            { id: 78, q: "The big plane ________. It is in the sky right now.", zh: "這架大飛機「起飛了」。它現在正在天空中。", ans: "C", opts: { A: "took on", B: "took care", C: "took off", D: "took in" }, optZh: { A: "承擔/雇用", B: "照顧", C: "起飛/脫下", D: "吸收/欺騙" } },
+            { id: 79, q: "Mark: Oh, look! A plane is ________ now. Jan: Yeah, that may be our sister's plane. We would ________.", zh: "馬克：喔，你看！一架飛機現在正在「降落」。珍：是啊，那可能是我們姊姊搭的飛機。", ans: "B", opts: { A: "taking off", B: "landing", C: "approaching", D: "escaping" }, optZh: { A: "起飛", B: "降落", C: "接近", D: "逃跑" } },
+            { id: 80, q: "The number of students ________ this month. We had 70 last month, and this month we have 100.", zh: "這個月的學生人數「增加了」。我們上個月有 70 人，這個月有 100 人。", ans: "A", opts: { A: "grew", B: "made", C: "got", D: "took" }, optZh: { A: "成長/增加", B: "製造", C: "得到", D: "拿取" } },
+            { id: 81, q: "It's getting colder. The temperature ________ 7°C in two hours.", zh: "天氣變冷了。氣溫在兩小時內「下降」了 7 度。", ans: "D", opts: { A: "fails", B: "felt", C: "feels", D: "falls" }, optZh: { A: "失敗", B: "感覺(過去式)", C: "感覺", D: "下降/落下" } },
+            { id: 82, q: "For lunch today, Sam ate two sandwiches, three pieces of chicken, some potato salad, and some fruit.", zh: "今天午餐山姆吃了兩個三明治、三塊雞肉、一些馬鈴薯沙拉和水果。（推論：山姆今天非常餓）", ans: "B", opts: { A: "Sam had a big breakfast this morning.", B: "Sam was very hungry toady.", C: "Sam didn't eat much lunch today.", D: "Sam wasn't hungry today at lun" }, optZh: { A: "山姆今天早餐吃很飽", B: "山姆今天非常餓", C: "山姆今天午餐吃不多", D: "山姆今天午餐不餓" } },
+            { id: 83, q: "I studied last night, and I think I'll get a good score today.", zh: "我昨晚有讀書，我想我今天會拿到好成績。（推論：你今天有考試）", ans: "C", opts: { A: "You're going to lunch. Today.", B: "You'll play football", C: "You'll have a test today.", D: "You're doing your homework." }, optZh: { A: "你今天要去吃午餐", B: "你將要踢足球", C: "你今天有一場考試", D: "你正在寫作業" } },
+            { id: 84, q: "Mr. and Mrs. White got their traveler's checks this morning, and now they're leaving.", zh: "懷特夫婦今天早上領了旅行支票，現在正要出發。（推論：他們要去旅行）", ans: "B", opts: { A: "They're staying a hospital.", B: "They're going on a trip", C: "They're going to a bank.", D: "They're driving a new car." }, optZh: { A: "他們待在醫院", B: "他們要去旅行", C: "他們要去銀行", D: "他們開著一輛新車" } },
+            { id: 85, q: "Class starts at 8:30 a.m., Sam, and you're late!", zh: "山姆，早上八點半開始上課，你遲到了！（推論：現在已經超過早上九點了）", ans: "A", opts: { A: "It's after 9:00 a.m.", B: "It's 7 in the morning.", C: "It's five o'clock in the morning.", D: "It's 8:25 a.m." }, optZh: { A: "現在過了早上九點", B: "現在早上七點", C: "現在凌晨五點", D: "現在早上八點二十五分" } },
+            { id: 86, q: "Joe put on a heavy coat, a hat, and gloves and left the building.", zh: "喬穿上厚外套、戴上帽子和手套離開了大樓。（推論：當時是冬天）", ans: "B", opts: { A: "It was summer.", B: "It was winter.", C: "It was spring.", D: "It was fall." }, optZh: { A: "當時是夏天", B: "當時是冬天", C: "當時是春天", D: "當時是秋天" } },
+            { id: 87, q: "George lives near the river, and all his friends visit him on hot summer days.", zh: "喬治住在河邊，他所有的朋友在炎熱的夏日都會去拜訪他。（推論：喬治的朋友喜歡游泳）", ans: "D", opts: { A: "George usually goes to his friends' houses", B: "George's mother is a very good cook.", C: "George plays basketball in", D: "George's friends like to swim" }, optZh: { A: "喬治常去朋友家", B: "喬治的媽媽很會做菜", C: "喬治打籃球", D: "喬治的朋友喜歡游泳" } },
+            { id: 88, q: "Mary got her soap, a towel, and a washcloth.", zh: "瑪麗拿了她的肥皂、一條毛巾和一條洗臉巾。（推論：她想要洗個澡）", ans: "A", opts: { A: "She wants to take a shower.", B: "She went to the store.", C: "She needs some cigarettes.", D: "She's tired and thirsty." }, optZh: { A: "她想要淋浴洗澡", B: "她去了商店", C: "她需要一些香菸", D: "她又累又渴" } },
+            { id: 89, q: "________ is the opposite of south.", zh: "「北方」是南方的相反詞。", ans: "A", opts: { A: "North", B: "West", C: "East", D: "Center" }, optZh: { A: "北方", B: "西方", C: "東方", D: "中心" } },
+            { id: 90, q: "North, south, east, and west are all ________.", zh: "東、南、西、北全都是「方位/方向」。", ans: "C", opts: { A: "dictionary", B: "dictators", C: "directions", D: "delivery" }, optZh: { A: "字典", B: "獨裁者", C: "方向/方位", D: "遞送" } },
+            { id: 91, q: "Canada is ________ of the United States.", zh: "加拿大位於美國的「北方」。", ans: "A", opts: { A: "north", B: "south", C: "east", D: "west" }, optZh: { A: "北方", B: "南方", C: "東方", D: "西方" } },
+            { id: 92, q: "I'll meet you at the ________ of Broadway and First St. See you then.", zh: "我會在百老匯大道和第一街的「轉角/交叉口」跟你碰面。到時見。", ans: "D", opts: { A: "summer", B: "space", C: "Monday", D: "corner" }, optZh: { A: "夏天", B: "空間", C: "星期一", D: "轉角/街角" } },
+            { id: 93, q: "Bill: Excuse me, ma'am. How do I get to the post office? Dave: Don't turn right. Don't turn left. Just go ________ ahead; you wouldn't miss it.", zh: "比爾：請問郵局怎麼走？戴夫：不要右轉也不要左轉，只要「直」走，你不會錯過的。", ans: "D", opts: { A: "down", B: "up", C: "between", D: "straight" }, optZh: { A: "向下", B: "向上", C: "在之間", D: "筆直地" } },
+            { id: 94, q: "The man plays basketball in the ________.", zh: "那名男子在「體育館/健身房」裡打籃球。", ans: "B", opts: { A: "restaurant", B: "gym", C: "castle", D: "office" }, optZh: { A: "餐廳", B: "體育館/健身房", C: "城堡", D: "辦公室" } },
+            { id: 95, q: "Jean: I think we ________ something. Bob: What's that? I can't remember. Jean: Did you shut the car ________.", zh: "珍：我想我們「忘記」了某件事。鮑伯：是什麼？我想不起來。", ans: "A", opts: { A: "forgot", B: "lose", C: "played", D: "did" }, optZh: { A: "忘記(過去式)", B: "遺失", C: "玩", D: "做" } },
+            { id: 96, q: "Late this morning, Ed ate a very big breakfast.", zh: "今天早上晚些時候，艾德吃了一頓非常豐盛的早餐。（推論：他在午餐時間不會餓）", ans: "B", opts: { A: "He'll eat a big lunch and dinner.", B: "He won't be hungry at lunch time.", C: "He had two pieces of toast for breakfast.", D: "He is eating a big lunch now." }, optZh: { A: "他會吃豐盛的午晚餐", B: "他午餐時間不會餓", C: "他早餐吃了兩片吐司", D: "他現在正在吃大餐" } },
+            { id: 97, q: "On the first day, the Whites drove for seven hours and then stopped at a hotel for the night.", zh: "第一天，懷特一家開了七小時的車，然後在一家旅館停下來過夜。（推論：他們正在旅行）", ans: "A", opts: { A: "They're taking a trip.", B: "They like to eat breakfast out.", C: "They don't have any money.", D: "They have a new car." }, optZh: { A: "他們正在旅行", B: "他們喜歡在外面吃早餐", C: "他們沒有任何錢", D: "他們有一輛新車" } },
+            { id: 98, q: "Stan has to study English every night.", zh: "史丹每天晚上都必須讀英文。（推論：史丹可能是一名學生）", ans: "A", opts: { A: "Stan may be a student.", B: "He's also learning French.", C: "Stan's English class is large.", D: "English is easy for him." }, optZh: { A: "史丹可能是個學生", B: "他也在學法文", C: "史丹的英文班很大", D: "英文對他來說很簡單" } },
+            { id: 99, q: "Greg's learning Spanish from Ms. Rivas.", zh: "葛雷格正在向里瓦斯女士學習西班牙文。（推論：里瓦斯女士是一名老師）", ans: "B", opts: { A: "Greg is a mechanic.", B: "Ms. Rivas is a teacher.", C: "Greg's studying French, too.", D: "Ms. Rivas speaks French, too." }, optZh: { A: "葛雷格是技工", B: "里瓦斯女士是老師", C: "葛雷格也在學法文", D: "里瓦斯女士也會說法文" } },
+            { id: 100, q: "Fred packed a small suitcase.", zh: "佛瑞德打包了一個小行李箱。（推論：他去旅行了）", ans: "C", opts: { A: "He bought a new house.", B: "He went downtown.", C: "He went on a trip.", D: "He stayed in bed." }, optZh: { A: "他買了新房子", B: "他去了市中心", C: "他去旅行了", D: "他待在床上" } },
+            { id: 101, q: "Mary gets in her car and drives to the hospital everyday.", zh: "瑪麗每天上車並開車去醫院。（推論：她在醫院工作）", ans: "C", opts: { A: "She lives at the hospital.", B: "Her husband is a doctor.", C: "She works at the hospital.", D: "She likes the hospital food." }, optZh: { A: "她住在醫院", B: "她先生是醫生", C: "她在醫院工作", D: "她喜歡醫院的食物" } },
+            { id: 102, q: "Sharon took some letters to the post office.", zh: "雪倫帶了一些信去郵局。（推論：她想要寄信）", ans: "A", opts: { A: "She wanted to mail them.", B: "She likes to read.", C: "She picked up a pen.", D: "She gave me a stamp." }, optZh: { A: "她想要寄出它們", B: "她喜歡閱讀", C: "她撿起一支筆", D: "她給了我一張郵票" } },
+            { id: 103, q: "Frank is trying to get in shape.", zh: "法蘭克正努力保持身材健美。（推論：他每天在健身房運動）", ans: "D", opts: { A: "He drives a beautiful new car.", B: "He always eats at the mess hall.", C: "He sees the doctor every week.", D: "He works out at the gym everyday." }, optZh: { A: "他開漂亮的新車", B: "他總是在食堂吃飯", C: "他每週看醫生", D: "他每天在健身房運動" } },
+            { id: 104, q: "Every day, Greg goes to the gym on the base. He puts on his gym clothes and begins to ________.", zh: "每天葛雷格都會去基地的健身房。他穿上運動服然後開始「運動」。", ans: "C", opts: { A: "sleep", B: "wash dishes", C: "exercise", D: "work" }, optZh: { A: "睡覺", B: "洗碗", C: "運動/鍛鍊", D: "工作" } },
+            { id: 105, q: "Sherry: Is this your cap? Sharon: No, it's not ________. It's his.", zh: "雪莉：這是你的帽子嗎？雪倫：不，這不是「我的」。這是他的。", ans: "A", opts: { A: "mine", B: "hers", C: "yours", D: "theirs" }, optZh: { A: "我的(所有格代名詞)", B: "她的", C: "你的", D: "他們的" } },
+            { id: 106, q: "Jack: How's your dessert? Ben: Mines' delicious. How's ________?", zh: "傑克：你的甜點如何？班：我的很好吃。「你的」呢？", ans: "D", opts: { A: "our", B: "theirs", C: "your", D: "yours" }, optZh: { A: "我們的", B: "他們的", C: "你的(形容詞)", D: "你的(所有格代名詞)" } },
+            { id: 107, q: "The letter is form the president. The letter is very ________. Don't forget to reply on time.", zh: "這封信是總統寄來的。這封信非常「重要」，別忘了準時回覆。", ans: "C", opts: { A: "useless", B: "meaningless", C: "important", D: "awful" }, optZh: { A: "無用的", B: "無意義的", C: "重要的", D: "糟糕的" } },
+            { id: 108, q: "The movie is very good today; however, the one yesterday was ________.", zh: "今天的電影非常好看；然而，昨天的那部卻很「糟糕」。", ans: "B", opts: { A: "terrific", B: "terrible", C: "great", D: "gigantic" }, optZh: { A: "極好的", B: "糟糕的/可怕的", C: "很棒的", D: "巨大的" } },
+            { id: 109, q: "James: How is the book about adventure in Africa? Jimmy: Well, it's really ________. I want to read ________.", zh: "詹姆斯：那本關於非洲冒險的書如何？吉米：嗯，它真的很「有趣」。", ans: "D", opts: { A: "frightening", B: "terrific", C: "boring", D: "interesting" }, optZh: { A: "令人害怕的", B: "極好的", C: "無聊的", D: "有趣的" } },
+            { id: 110, q: "Charlie: Jack, do you have a watch? ________ Jack: It's 3:20. What? Charlie: It's time for the movie. Let's not miss it.", zh: "查理：傑克，你有戴手錶嗎？「現在幾點了？」傑克：三點二十分。", ans: "A", opts: { A: "What time is it? Going?", B: "Where are you", C: "How old are you?", D: "How's it going on?" }, optZh: { A: "現在幾點了？", B: "你在哪裡", C: "你幾歲？", D: "近況如何？" } },
+            { id: 111, q: "Try not to have more than three days between workouts, or you will ________.", zh: "兩次運動之間盡量不要間隔超過三天，否則你會「身材走樣/體能退步」。", ans: "A", opts: { A: "get out of shape interested", B: "stay healthy", C: "become more", D: "have a good time" }, optZh: { A: "身材走樣/體能變差", B: "保持健康", C: "變得更...", D: "玩得愉快" } },
+            { id: 112, q: "Don't forget to ________ regularly. It's really good for your ________.", zh: "別忘了定期「運動/鍛鍊」。這對你的健康真的很有益。", ans: "A", opts: { A: "work out", B: "wash dishes", C: "take a bus", D: "mail a letter" }, optZh: { A: "運動/鍛鍊", B: "洗碗", C: "搭公車", D: "寄信" } },
+            { id: 113, q: "Tony: Can I use your phone? I need to make a call. Juan: Is that a ________ call? Tony: Yes, I'm going to call up a friend here in the city.", zh: "東尼：我可以借用你的電話嗎？胡安：那是「市內」電話嗎？東尼：是的，我要打給市區裡的朋友。", ans: "A", opts: { A: "local", B: "global", C: "international", D: "expensive" }, optZh: { A: "當地的/市內的", B: "全球的", C: "國際的", D: "昂貴的" } },
+            { id: 114, q: "Tony: I'm going to call up a friend in New York. Oh, no. ________. Juan: Well, you should hang up the phone and try again in a few minutes.", zh: "東尼：我要打給紐約的朋友。喔，不，「他正在講另一通電話(佔線)」。胡安：那你應該掛斷電話幾分鐘後再試。", ans: "D", opts: { A: "The line is straight.", B: "Boys! You should stand in a line.", C: "You must not cross the opposite lane", D: "He is on the other line." }, optZh: { A: "這條線是直的", B: "男孩們！你們應該排隊", C: "不可跨越對向車道", D: "他在另一條線上(佔線中)" } },
+            { id: 115, q: "Tony: Hello, Is Karen there? Kathy: ________. I'll call her. Hang up the phone.", zh: "東尼：哈囉，請問凱倫在嗎？凱西：「請稍等一下。」我去叫她。", ans: "A", opts: { A: "Just a minute.", B: "Insert two coins.", C: "The operator will answer you.", D: "The line is straight." }, optZh: { A: "請稍等一下", B: "投入兩枚硬幣", C: "接線生會回答你", D: "這條線是直的" } },
+            { id: 116, q: "Frank: Where do you work? Harry: I work in a ________. We make lots of furniture.", zh: "法蘭克：你在哪裡工作？哈利：我在一家「工廠」工作。我們製造很多家具。", ans: "C", opts: { A: "grocery store", B: "bookstore", C: "factory", D: "restaurant" }, optZh: { A: "雜貨店", B: "書店", C: "工廠", D: "餐廳" } },
+            { id: 117, q: "Frank cashed a check.", zh: "法蘭克兌現了一張支票。（推論：他需要一些錢）", ans: "C", opts: { A: "He bought a new car.", B: "He stayed at a hotel.", C: "He needed some money.", D: "He wrote some letters." }, optZh: { A: "他買了新車", B: "他住在旅館", C: "他需要一些錢", D: "他寫了一些信" } },
+            { id: 118, q: "The Madisons paid their dinner check.", zh: "麥迪遜一家付了他們的晚餐帳單。（推論：他們在餐廳吃晚餐）", ans: "C", opts: { A: "They went to the grocery store.", B: "They wore their new clothes.", C: "They ate dinner at a ________", D: "They had their dinner at ________" }, optZh: { A: "他們去了雜貨店", B: "他們穿著新衣服", C: "他們在餐廳吃晚餐", D: "他們在...吃晚餐" } },
+            { id: 119, q: "Oh, I didn't bring my raincoat!", zh: "喔，我沒帶雨衣！（推論：外面正在下雨）", ans: "A", opts: { A: "It's raining outside.", B: "It's a sunny day today.", C: "The sun is shining.", D: "It's night time now." }, optZh: { A: "外面正在下雨", B: "今天是晴天", C: "陽光普照", D: "現在是夜晚" } },
+            { id: 120, q: "Dan left a message ten minutes ago.", zh: "丹十分鐘前留了言。（推論：他剛才在通話線上）", ans: "C", opts: { A: "He's writing a check.", B: "He's taking pictures.", C: "He was on line.", D: "He's angry." }, optZh: { A: "他正在寫支票", B: "他正在拍照", C: "他剛才在線上(打電話)", D: "他很生氣" } },
+            { id: 121, q: "Jan took some medicine and went to bed.", zh: "珍吃了一些藥然後上床睡覺了。（推論：她生病了）", ans: "A", opts: { A: "She's sick.", B: "She's a doctor.", C: "She's healthy.", D: "She's angry." }, optZh: { A: "她生病了", B: "她是醫生", C: "她很健康", D: "她很生氣" } },
+            { id: 122, q: "Ray hung up the phone.", zh: "雷掛斷了電話。（推論：他結束了通話）", ans: "B", opts: { A: "He's talking to someone.", B: "He finished his call.", C: "It's a public phone.", D: "Long-distance calls are ________" }, optZh: { A: "他正在跟某人說話", B: "他結束了通話", C: "這是公用電話", D: "長途電話是..." } },
+            { id: 123, q: "The line is busy.", zh: "電話忙線中。（推論：有人正在通話）", ans: "B", opts: { A: "It's a pay phone. Slot.", B: "Someone is talking.", C: "Put money in the ________", D: "Make your call now." }, optZh: { A: "這是投幣式電話", B: "有人正在講電話", C: "把錢放進...", D: "現在撥打電話" } },
+            { id: 124, q: "He asked his father for money.", zh: "他向父親要錢。（推論：他需要一些錢）", ans: "D", opts: { A: "He had traveler's checks.", B: "He has money in the bank.", C: "He cashed his check.", D: "He needs some money." }, optZh: { A: "他有旅行支票", B: "他銀行裡有錢", C: "他兌現了支票", D: "他需要一些錢" } },
+            { id: 125, q: "Carol: Can you help me, please? I want to make a phone call. Sam: Sure, first pick up the receiver. Then, ________ the coins into the slot.", zh: "卡蘿：請問你能幫我嗎？我想打電話。山姆：當然，先拿起話筒，然後把硬幣「投入」投幣孔。", ans: "C", opts: { A: "flip", B: "withdraw", C: "deposit", D: "gave" }, optZh: { A: "翻轉", B: "提款", C: "投入/存入", D: "給予" } },
+            { id: 126, q: "Mr. Miller: It's 2:00 right now. I'll be ________ in about two hours. Ms. Draft: All right, Mr. Miller. See you ________.", zh: "米勒先生：現在是兩點鐘，我大約兩小時後會「回來」。", ans: "C", opts: { A: "below", B: "from", C: "back", D: "front" }, optZh: { A: "在下方", B: "從", C: "回來", D: "前面" } },
+            { id: 127, q: "Ms. Craft: This is Ms. Craft. ________ Mr. Brown: Yes. Is Mr. Miller there? Ms. Craft: No. Mr. Miller isn't here. He'll be back in an hour.", zh: "克拉夫特女士：我是克拉夫特女士，「請問需要幫忙嗎？」布朗先生：是的，請問米勒先生在嗎？", ans: "A", opts: { A: "May I help you?", B: "take a message", C: "Boys! You should stand in a line.", D: "He needed some money." }, optZh: { A: "請問需要幫忙嗎？", B: "留個言", C: "男孩們應該排隊", D: "他需要一些錢" } },
+            { id: 128, q: "Mr. Miller: I'm back! Did I get any calls? Ms. Craft: Yes, Mr. Brown called. Mr. Miller: Did he ________? Ms. Craft: Yes, it'________", zh: "米勒先生：我回來了！有我的電話嗎？克拉夫特女士：有，布朗先生打來過。米勒先生：他有「留言」嗎？", ans: "A", opts: { A: "leave a message", B: "take a message", C: "come back on time", D: "help you with that" }, optZh: { A: "留言(打電話者)", B: "代記留言(接電話者)", C: "準時回來", D: "幫你處理那個" } },
+            { id: 129, q: "Alan: Hello. James: Hello.", zh: "艾倫：哈囉。詹姆斯：哈囉。（電話禮儀應答：「我是艾倫，請問哪位來電？」）", ans: "A", opts: { A: "Alan: Yes. Who's calling", B: "Is David there?", C: "Where is he going?", D: "What is he doing" }, optZh: { A: "我是艾倫，請問哪位來電？", B: "大衛在嗎？", C: "他要去哪裡？", D: "他正在做什麼？" } },
+            { id: 130, q: "David, May I speak to Mr. Jon Barr? Mr. Jon Barr: This is Jon Barr ________.", zh: "大衛：請問我可以跟約翰·巴爾先生說話嗎？約翰·巴爾先生：我就是約翰·巴爾「本人(正在講話)」。", ans: "B", opts: { A: "speaks", B: "speaking", C: "talking", D: "talks" }, optZh: { A: "說話(三單)", B: "正在說話(電話用語)", C: "談話", D: "談話(三單)" } },
+            { id: 131, q: "Last Sunday, Lt West ________ an apartment. He needs to find one ________.", zh: "上週日，韋斯特中尉「尋找」了一間公寓。他需要找一間住處。", ans: "D", opts: { A: "next Monday.", B: "looked after", C: "look upon", D: "looked for" }, optZh: { A: "下週一", B: "照顧", C: "看待", D: "尋找(過去式)" } },
+            { id: 132, q: "James Black: I like this apartment with two bedrooms. What's the ________ for it? Manager: Well, the rent is $3000 a month.", zh: "詹姆斯·布萊克：我喜歡這間兩房的公寓。它的「租金」是多少？經理：嗯，月租是 3000 美元。", ans: "C", opts: { A: "deposit", B: "credit", C: "rent", D: "check" }, optZh: { A: "押金/存款", B: "信用", C: "租金", D: "支票" } },
+            { id: 133, q: "The Olsons made hotel reservations for next weekend.", zh: "歐森一家預訂了下週末的飯店。（推論：他們打算去旅行）", ans: "B", opts: { A: "They'll stay at our house.", B: "They're going to take a trip.", C: "They'll eat dinner out tonight.", D: "They're going to a movie." }, optZh: { A: "他們會住我們家", B: "他們要去旅行", C: "他們今晚要在外面吃晚餐", D: "他們要去看電影" } },
+            { id: 134, q: "Jeff always drives his mom's car.", zh: "傑夫總是開他媽媽的車。（推論：他自己沒有車）", ans: "C", opts: { A: "He doesn't have any identification.", B: "He doesn't have a driver's license.", C: "He doesn't have a car.", D: "He doesn't have a home." }, optZh: { A: "他沒有任何證件", B: "他沒有駕照", C: "他沒有車", D: "他沒有家" } },
+            { id: 135, q: "At 9:00 every morning, James goes to the bank on Main St.", zh: "每天早上九點，詹姆斯都會去主街上的銀行。（推論：他在銀行工作）", ans: "B", opts: { A: "He studies English everyday.", B: "He works at the bank.", C: "He needs to buy some things.", D: "He plays volleyball there." }, optZh: { A: "他每天讀英文", B: "他在銀行工作", C: "他需要買些東西", D: "他在那裡打排球" } },
+            { id: 136, q: "Bill is walking into the school with some books in his arms.", zh: "比爾懷裡抱著一些書走進學校。（推論：比爾是一名學生）", ans: "C", opts: { A: "Bill is a mechanic.", B: "Bill is a pilot.", C: "Bill is a student.", D: "Bill is a cook." }, optZh: { A: "比爾是技工", B: "比爾是飛行員", C: "比爾是學生", D: "比爾是廚師" } },
+            { id: 137, q: "Frank put a quarter in the slot.", zh: "法蘭克把一枚 25 分硬幣投進投幣孔。（推論：他打了一通電話）", ans: "D", opts: { A: "He bought a new car.", B: "He wanted new shoes.", C: "He took a fast taxi.", D: "He made a phone call." }, optZh: { A: "他買了新車", B: "他想要新鞋", C: "他搭了快車", D: "他打了一通電話" } },
+            { id: 138, q: "Go two blocks south and then turn right.", zh: "往南走兩個街區然後右轉。（推論：有人需要問路指引）", ans: "C", opts: { A: "Someone feels cold.", B: "Someone has some money.", C: "Someone needed directions.", D: "Someone is taking a shower." }, optZh: { A: "有人覺得冷", B: "有人有一些錢", C: "有人需要方向指引", D: "有人正在洗澡" } },
+            { id: 139, q: "The temperature is 39°C outside.", zh: "外面氣溫是攝氏 39 度。（推論：天氣很熱）", ans: "A", opts: { A: "It's hot.", B: "It's cold", C: "It's snowing", D: "It's winter." }, optZh: { A: "天氣很熱", B: "天氣很冷", C: "正在下雪", D: "現在是冬天" } },
+            { id: 140, q: "My pictures are ________ than yours.", zh: "我的照片比你的「更好」。(than 前面用比較級 better)", ans: "B", opts: { A: "best", B: "better", C: "beautiful", D: "more" }, optZh: { A: "最好的", B: "更好的", C: "美麗的", D: "更多的" } },
+            { id: 141, q: "Question number four was the ________ difficult one.", zh: "第四題是「最不」困難的一題。(the + 最高級 least)", ans: "A", opts: { A: "least", B: "less", C: "worst", D: "best" }, optZh: { A: "最少的/最不", B: "較少的", C: "最糟的", D: "最好的" } },
+            { id: 142, q: "Which restaurant downtown is the ________ one?", zh: "市中心哪一家餐廳是「最好的」？(the + 最高級 best)", ans: "D", opts: { A: "least", B: "most", C: "better", D: "best" }, optZh: { A: "最少的", B: "最多的", C: "較好的", D: "最好的" } },
+            { id: 143, q: "Tell Mr. Brown that I may need ________ him today.", zh: "告訴布朗先生我今天可能需要「見」他。(need to + 原形動詞)", ans: "C", opts: { A: "to study", B: "to wait", C: "to see", D: "to do" }, optZh: { A: "去讀書", B: "去等待", C: "去見面", D: "去做" } },
+            { id: 144, q: "Go three ________, then turn left.", zh: "走三個「街區」，然後左轉。", ans: "C", opts: { A: "weeks", B: "moments", C: "blocks", D: "bells" }, optZh: { A: "週", B: "片刻", C: "街區", D: "鈴鐺" } },
+            { id: 145, q: "Can you give me ________ to the hospital?", zh: "你能告訴我往醫院的「方向指引」嗎？", ans: "C", opts: { A: "change", B: "conversation", C: "directions", D: "operator" }, optZh: { A: "零錢/改變", B: "對話", C: "方向/路線指引", D: "接線生" } },
+            { id: 146, q: "George ________ on the ice, but he's okay.", zh: "喬治在冰上「滑倒了」，但他沒事。", ans: "D", opts: { A: "look for", B: "call up", C: "hung up", D: "fell down" }, optZh: { A: "尋找", B: "打電話", C: "掛斷", D: "跌倒(過去式)" } },
+            { id: 147, q: "Alice ________ flowers in her garden.", zh: "愛麗絲在她的花園裡「種植」花朵。", ans: "B", opts: { A: "works out", B: "grows", C: "rents", D: "shuts" }, optZh: { A: "運動", B: "種植/生長", C: "租借", D: "關閉" } },
+            { id: 148, q: "The plane will ________ at 3:00 this afternoon.", zh: "飛機將於今天下午三點「降落」。", ans: "D", opts: { A: "pay", B: "remember", C: "miss", D: "land" }, optZh: { A: "付款", B: "記得", C: "錯過", D: "降落" } },
+            { id: 149, q: "The ________ in front of our house is narrow.", zh: "我們家前面的「馬路」很窄。", ans: "A", opts: { A: "road", B: "mile", C: "deposit", D: "speed" }, optZh: { A: "道路", B: "英里", C: "存款", D: "速度" } },
+            { id: 150, q: "I cannot find my hat. Who ________ it?", zh: "我找不到我的帽子。是誰把帽子「藏起來」了？(後面已有 it，動詞用 hid)", ans: "C", opts: { A: "hide", B: "hike", C: "hid", D: "hid it" }, optZh: { A: "藏(原形)", B: "健行", C: "藏(過去式)", D: "藏它(重複it)" } },
+            { id: 151, q: "Mike: I think I lost my pen. Louis: You didn't ________ it. It's on the desk!", zh: "麥克：我想我把筆弄丟了。路易斯：你沒有「弄丟」它，它就在書桌上！(didn't 後接原形 lose)", ans: "B", opts: { A: "loss", B: "lose", C: "losed", D: "lost" }, optZh: { A: "損失(名詞)", B: "遺失(原形動詞)", C: "錯誤拼法", D: "遺失(過去式)" } },
+            { id: 152, q: "I didn't spend all my money shopping. I just ________ $25.00.", zh: "我購物沒有花光所有的錢。我只「花了」25 美元。(過去式 spent)", ans: "C", opts: { A: "spend", B: "spell", C: "spent", D: "spare" }, optZh: { A: "花費(原形)", B: "拼寫", C: "花費(過去式)", D: "抽出/備用" } },
+            { id: 153, q: "There's nothing in my suitcase. Did you take my clothes ________ my suitcase?", zh: "我的行李箱裡什麼都沒有。你把我的衣服「從」行李箱裡「拿出來」了嗎？", ans: "A", opts: { A: "out of", B: "up", C: "above", D: "without" }, optZh: { A: "從...裡面出來", B: "向上", C: "在上方", D: "沒有" } },
+            { id: 154, q: "I had $350.00 in my saving account. I ________ $250.00. Now I only have $100.00.", zh: "我儲蓄帳戶裡原本有 350 美元，我「提領了」250 美元，現在只剩 100 美元。", ans: "D", opts: { A: "withdraw", B: "within", C: "drew", D: "withdrew" }, optZh: { A: "提款(原形)", B: "在...之內", C: "畫/拉", D: "提款(過去式)" } },
+            { id: 155, q: "Teller: Good morning. ________? Mrs. Morris: Yes, I want to withdraw some money from my saving account.", zh: "櫃員：早安，「請問需要什麼服務嗎？」莫里斯太太：是的，我想從儲蓄帳戶提領一些錢。", ans: "A", opts: { A: "May I help you", B: "Welcome", C: "You're welcome", D: "Coffee or tea" }, optZh: { A: "請問需要幫忙嗎", B: "歡迎", C: "不客氣", D: "咖啡或茶" } },
+            { id: 156, q: "If you want to make this ________, please fill in the form.", zh: "如果你想辦理這筆「提款」，請填寫這張表格。(this 後接名詞 withdrawal)", ans: "C", opts: { A: "withdraw", B: "withdrew", C: "withdrawal", D: "within" }, optZh: { A: "提款(動詞)", B: "提款(過去式)", C: "提款(名詞)", D: "在...之內" } },
+            { id: 157, q: "This is a withdrawal slip. Please ________ the paper for me.", zh: "這是一張提款單。請幫我「填寫」這張單子。", ans: "B", opts: { A: "fuel in", B: "fill out", C: "feel in", D: "fool in" }, optZh: { A: "加油", B: "填寫(表格)", C: "感覺", D: "愚弄" } },
+            { id: 158, q: "Mark: Strange. I can't find my ID card! Robert: When was the last time you took it out of your ________.", zh: "馬克：奇怪，我找不到我的身分證！羅伯特：你上次把它從你的「皮夾」拿出來是什麼時候？", ans: "D", opts: { A: "purse", B: "Wallace", C: "pearl", D: "wallet" }, optZh: { A: "女用手提包", B: "華萊士(人名)", C: "珍珠", D: "皮夾/錢包" } },
+            { id: 159, q: "Hanna: I lost my credit card! Robert: You have to call your bank ________; otherwise others will use the money in your account!", zh: "漢娜：我弄丟了信用卡！羅伯特：你必須「立即」打電話給銀行；否則別人會盜用你帳戶裡的錢！(副詞修飾動詞 call)", ans: "A", opts: { A: "immediately", B: "immense", C: "immorally", D: "immediate" }, optZh: { A: "立即地(副詞)", B: "巨大的", C: "不道德地", D: "立即的(形容詞)" } },
+            { id: 160, q: "When you lose your ID card, you have to call your bank immediately. You have to call your bank ________!", zh: "當你遺失身分證時，你必須立即打電話給銀行。你必須「馬上」打給銀行！(immediately = right away)", ans: "D", opts: { A: "right here", B: "right", C: "slowly", D: "right away" }, optZh: { A: "就在這裡", B: "對的/右邊", C: "緩慢地", D: "立刻/馬上" } },
+            { id: 161, q: "I want to save some money in my account. I want to make a ________.", zh: "我想存一些錢進我的帳戶。我想辦理「存款」。", ans: "C", opts: { A: "account", B: "withdrawal", C: "deposit", D: "disposure" }, optZh: { A: "帳戶", B: "提款", C: "存款", D: "處置" } },
+            { id: 162, q: "After you fill in the deposit slip, please ________ your name.", zh: "填完存款單後，請「簽上」你的名字。", ans: "A", opts: { A: "sign", B: "sung", C: "sing", D: "design" }, optZh: { A: "簽名", B: "唱歌(過去分詞)", C: "唱歌", D: "設計" } },
+            { id: 163, q: "Mark: I want to make a withdrawal. Teller: Yes. Would you like your cash in large or small ________?", zh: "馬克：我想提款。櫃員：好的，請問您的現金要大鈔還是小額「鈔票」？", ans: "B", opts: { A: "bell", B: "bill", C: "bully", D: "beer" }, optZh: { A: "鈴鐺", B: "鈔票/帳單", C: "霸凌", D: "啤酒" } },
+            { id: 164, q: "Please sign your name at the bottom of the slip. We need ________.", zh: "請在單子底部簽名。我們需要「簽名」。", ans: "A", opts: { A: "signature", B: "signal", C: "sign", D: "assignment" }, optZh: { A: "簽名(名詞)", B: "信號", C: "簽名(動詞)/標誌", D: "作業/任務" } },
+            { id: 165, q: "Mark: Why was Albert late this morning? Robert: ________ he didn't wake up on time.", zh: "馬克：亞伯特今天早上為什麼遲到？羅伯特：「因為」他沒有準時醒來。", ans: "B", opts: { A: "Furthermore", B: "Because", C: "Afterwards", D: "But" }, optZh: { A: "此外", B: "因為", C: "後來", D: "但是" } },
+            { id: 166, q: "Are you tired ________ you worked out yesterday?", zh: "你覺得累是「因為」你昨天健身運動了嗎？", ans: "D", opts: { A: "between", B: "be gone", C: "before", D: "because" }, optZh: { A: "在...之間", B: "離開", C: "在...之前", D: "因為" } },
+            { id: 167, q: "Is he studying ________ he's going to have a test tomorrow?", zh: "他正在讀書是「因為」他明天要考試嗎？", ans: "C", opts: { A: "Be gone", B: "before", C: "because", D: "between" }, optZh: { A: "離開", B: "在...之前", C: "因為", D: "在...之間" } },
+            { id: 168, q: "The airplane didn't ________ because the ________.", zh: "飛機沒有「起飛」，因為天氣惡劣。", ans: "B", opts: { A: "take over", B: "take off", C: "take care", D: "take turns" }, optZh: { A: "接管", B: "起飛", C: "保重/照顧", D: "輪流" } },
+            { id: 169, q: "They are standing ________, waiting for the concert tonight.", zh: "他們正站著「排隊」，等待今晚的演唱會。", ans: "C", opts: { A: "in owe", B: "on the air", C: "in line", D: "lines" }, optZh: { A: "虧欠", B: "廣播中", C: "排隊", D: "線條" } },
+            { id: 170, q: "My mother usually buy bread, milk, and eggs in the ________.", zh: "我媽媽通常在「雜貨店/超市」買麵包、牛奶和雞蛋。", ans: "B", opts: { A: "hotel", B: "grocery", C: "factory", D: "camp" }, optZh: { A: "飯店", B: "雜貨店/食品店", C: "工廠", D: "營地" } },
+            { id: 171, q: "The woman eats too much. She is ________.", zh: "那位女士吃太多了。她「身材走樣/發胖」了。", ans: "C", opts: { A: "out of order", B: "out of time", C: "out of shape", D: "out of mind" }, optZh: { A: "故障", B: "沒時間", C: "身材走樣", D: "發瘋" } },
+            { id: 172, q: "You must have put too much sugar in the cake. It ________ too sweet.", zh: "你一定在蛋糕裡放了太多糖。它「嚐起來」太甜了。(主詞 It 為三單，連綴動詞用 tastes)", ans: "A", opts: { A: "tastes", B: "taste like", C: "taste", D: "test" }, optZh: { A: "嚐起來(三單)", B: "嚐起來像(後接名詞)", C: "嚐起來(原形)", D: "測試" } },
+            { id: 173, q: "The black coffee ________.", zh: "這杯黑咖啡「嚐起來」很苦。(主詞 coffee 不可數視為單數，用 tastes)", ans: "D", opts: { A: "taste", B: "tasted like", C: "test", D: "tastes" }, optZh: { A: "嚐起來(原形)", B: "嚐起來像", C: "測試", D: "嚐起來(三單)" } },
+            { id: 174, q: "He had a fever. His forehead ________ very hot.", zh: "他發燒了。他的額頭「摸起來」非常燙。(前句 had 為過去式，故用 felt)", ans: "C", opts: { A: "feels", B: "fills", C: "felt", D: "fails" }, optZh: { A: "摸起來(現在式)", B: "填滿", C: "摸起來(過去式)", D: "失敗" } },
+            { id: 175, q: "The Two drivers of the ________ had an accident on the ________.", zh: "這兩輛「汽車」的駕駛在路上發生了車禍。(兩位駕駛對應複數 automobiles)", ans: "B", opts: { A: "automobile", B: "automobiles", C: "autobiography", D: "automatic" }, optZh: { A: "汽車(單數)", B: "汽車(複數)", C: "自傳", D: "自動的" } },
+            { id: 176, q: "Jane ________ her bicycle to school everyday.", zh: "珍每天「騎」腳踏車上學。(everyday 表習慣，三單用 rides)", ans: "A", opts: { A: "rides", B: "drives", C: "flies", D: "ride" }, optZh: { A: "騎(三單)", B: "開車", C: "飛", D: "騎(原形)" } },
+            { id: 177, q: "Jane ________ her bicycle to school yesterday.", zh: "珍昨天「騎」腳踏車上學。(yesterday 用過去式 rode)", ans: "D", opts: { A: "rides", B: "drives", C: "ride", D: "rode" }, optZh: { A: "騎(三單)", B: "開車", C: "騎(原形)", D: "騎(過去式)" } },
+            { id: 178, q: "Watch out! Don't ________ the street when the bus is coming.", zh: "小心！公車開過來的時候不要「穿越」馬路。", ans: "B", opts: { A: "close", B: "cross", C: "growth", D: "cloth" }, optZh: { A: "關閉", B: "穿越/橫過", C: "成長", D: "布料" } },
+            { id: 179, q: "There's usually very ________ traffic from 4:30 to 6:30 in the ________.", zh: "下午 4:30 到 6:30 之間通常有非常「擁擠/繁忙的」交通。(heavy traffic 交通擁擠)", ans: "B", opts: { A: "strong", B: "heavy", C: "loaded", D: "thick" }, optZh: { A: "強壯的", B: "沉重的/擁擠的(交通)", C: "滿載的", D: "厚的" } },
+            { id: 180, q: "The careless driver is driving very fast across the ________. It's dangerous!", zh: "那位粗心的駕駛正快速開過「彎道」。這太危險了！", ans: "C", opts: { A: "curl", B: "crow", C: "curve", D: "crown" }, optZh: { A: "捲曲", B: "烏鴉", C: "彎道/曲線", D: "皇冠" } },
+            { id: 181, q: "It's Friday afternoon and everybody wants to get home. No one can move. There's a big traffic ________.", zh: "現在是週五下午，每個人都想回家，沒人動得了。發生了大「塞車」。(traffic jam)", ans: "A", opts: { A: "jam", B: "jelly", C: "Sam", D: "bang" }, optZh: { A: "堵塞(traffic jam)", B: "果凍", C: "山姆", D: "巨響" } },
+            { id: 182, q: "When I'm busy, I don't like others to ________ me.", zh: "當我忙碌的時候，我不喜歡別人「打擾」我。", ans: "D", opts: { A: "brother", B: "flutter", C: "clutter", D: "bother" }, optZh: { A: "兄弟", B: "飄動", C: "雜亂", D: "打擾" } },
+            { id: 183, q: "After a tiring day, John was on his way ________.", zh: "在疲憊的一天之後，約翰正走在回「家」的路上。(on one's way home，home 為副詞不加 to)", ans: "A", opts: { A: "home", B: "to home", C: "towards home", D: "house" }, optZh: { A: "回家(副詞)", B: "文法錯誤", C: "朝向家", D: "房子" } },
+            { id: 184, q: "Mrs. Smith's car hit the tree. She ________ the accident.", zh: "史密斯太太的車撞到了樹。她「造成/引起」了這場車禍。", ans: "C", opts: { A: "because", B: "becaused", C: "caused", D: "coarse" }, optZh: { A: "因為(連接詞)", B: "錯誤拼法", C: "造成/引起(動詞)", D: "粗糙的" } },
+            { id: 185, q: "Mrs. Smith's car crossed ________ the truck. Both of the automobiles ran off the road.", zh: "史密斯太太的車橫越到卡車「前面」。兩輛車都衝出了路面。", ans: "C", opts: { A: "through", B: "into", C: "in front of", D: "in front" }, optZh: { A: "穿過", B: "進入", C: "在...前面(後接名詞)", D: "在前面(無受詞)" } },
+            { id: 186, q: "The rain didn't stop. It ________ raining throughout the ________.", zh: "雨沒有停。整天都「持續」下著雨。(前句 didn't 為過去式，故用 kept on)", ans: "C", opts: { A: "keeps on", B: "keep", C: "kept on", D: "kepts on" }, optZh: { A: "持續(現在式)", B: "保持(原形)", C: "持續(過去式)", D: "錯誤拼法" } },
+            { id: 187, q: "It is less likely that an accident happens on ________ roads.", zh: "在「筆直的」道路上較不容易發生車禍。", ans: "A", opts: { A: "straight", B: "curve", C: "winding", D: "crooked" }, optZh: { A: "筆直的", B: "彎曲", C: "蜿蜒的", D: "彎曲不直的" } },
+            { id: 188, q: "Adam always drives fast across curve roads. He isn't a very ________ driver.", zh: "亞當總是快速開過彎道。他不是一個非常「小心的」駕駛。", ans: "C", opts: { A: "carefree", B: "careless", C: "careful", D: "care" }, optZh: { A: "無憂無慮的", B: "粗心的", C: "小心的/謹慎的", D: "關心" } },
+            { id: 189, q: "The careless driver ________.", zh: "那位粗心的駕駛「闖紅燈」。", ans: "D", opts: { A: "stops at red lights", B: "follows the policeman's directions", C: "drives along the correct side of the ________", D: "runs through red lights." }, optZh: { A: "在紅燈前停下", B: "遵從警察指揮", C: "行駛在正確車道", D: "闖紅燈" } },
+            { id: 190, q: "The traffic sign is on the top of the light ________.", zh: "交通標誌就在燈「桿」的頂端。", ans: "B", opts: { A: "polar", B: "pole", C: "pour", D: "poll" }, optZh: { A: "極地的", B: "桿子/柱子", C: "傾倒", D: "民意調查" } },
+            { id: 191, q: "The pedestrian ran through the red light. The accident wasn't the driver's ________.", zh: "行人闖紅燈。這場意外不是駕駛的「過錯」。", ans: "C", opts: { A: "foul", B: "fall", C: "fault", D: "fail" }, optZh: { A: "犯規/污穢", B: "秋天/跌倒", C: "過錯/責任", D: "失敗" } },
+            { id: 192, q: "The children played baseball next to the house. The ball might ________ the windows.", zh: "孩子們在房子旁邊打棒球。球可能會「打破」窗戶。(助動詞 might 後接原形 break)", ans: "B", opts: { A: "broke", B: "break", C: "hitten", D: "breaked" }, optZh: { A: "打破(過去式)", B: "打破(原形)", C: "錯誤拼法", D: "錯誤拼法" } },
+            { id: 193, q: "Jane: What were you thinking last night? Peggy: I ________ my ________.", zh: "珍：你昨晚在想什麼？佩姬：我「當時正在想」我的家人。(過去進行式 was thinking of)", ans: "D", opts: { A: "am thinking", B: "was thinking", C: "think of", D: "was thinking of" }, optZh: { A: "正在想(現在進行)", B: "正在想(缺介系詞of)", C: "想到(現在式)", D: "當時正在想念(過去進行)" } },
+            { id: 194, q: "The careful drivers ________ the traffic laws.", zh: "謹慎的駕駛們「遵守」交通法規。", ans: "C", opts: { A: "oblige", B: "obligate", C: "obey", D: "obedient" }, optZh: { A: "迫使/施恩", B: "使負義務", C: "遵守/服從", D: "順從的(形容詞)" } },
+            { id: 195, q: "In Taiwan, it's the law that all drivers have to fasten their ________.", zh: "在台灣，法律規定所有駕駛都必須繫上「安全帶」。", ans: "A", opts: { A: "seat belts", B: "seat bells", C: "sit belts", D: "seat bears" }, optZh: { A: "安全帶", B: "座位鈴鐺", C: "坐帶", D: "座位熊" } },
+            { id: 196, q: "LT. Dean fastens his seat belt when he drives. He always ________.", zh: "迪恩中尉開車時會繫安全帶。他總是「繫好安全帶 (buckles up)」。", ans: "B", opts: { A: "bottoms up", B: "buckles up", C: "packs", D: "buckle up" }, optZh: { A: "乾杯", B: "繫上安全帶(三單)", C: "打包", D: "繫上安全帶(原形)" } },
+            { id: 197, q: "It is the law in the States that all drivers must have ________ on ________.", zh: "美國法律規定所有駕駛都必須投保汽車「保險」。", ans: "B", opts: { A: "withdrawal", B: "insurance", C: "deposit", D: "economy" }, optZh: { A: "提款", B: "保險", C: "存款", D: "經濟" } },
+            { id: 198, q: "Mr. Smith ran through the red light and was caught by the policeman. Now he must pay a ________.", zh: "史密斯先生闖紅燈被警察抓到了。現在他必須繳交「罰款」。", ans: "C", opts: { A: "fan", B: "fence", C: "fine", D: "find" }, optZh: { A: "電風扇/粉絲", B: "圍籬", C: "罰款", D: "尋找" } },
+            { id: 199, q: "Mark: Are boots and shoes ________? Robert: No, they are different.", zh: "馬克：靴子和一般鞋子是「一樣的」嗎？羅伯特：不，它們不一樣。(the same 固定加 the)", ans: "A", opts: { A: "the same", B: "same", C: "some", D: "the some" }, optZh: { A: "一樣的/相同的", B: "缺少定冠詞 the", C: "一些", D: "錯誤用法" } },
+            { id: 200, q: "Melody and I are ________. We live in the same apartment.", zh: "梅洛蒂和我是「室友」。我們住在同一間公寓裡。", ans: "A", opts: { A: "roommates", B: "love rivals", C: "enemies", D: "storekeepers" }, optZh: { A: "室友", B: "情敵", C: "敵人", D: "店主" } },
+            { id: 201, q: "Mark and Robert are good friends. Their ________ started when ________.", zh: "馬克和羅伯特是好朋友。他們的「友誼」從高中時就開始了。(註：原題庫答案標示為C，字義上 friendship 為友誼)", ans: "C", opts: { A: "were in high school.", B: "ownership", C: "friendliness", D: "friendship" }, optZh: { A: "在高中時", B: "所有權", C: "友善(原題庫答案C)", D: "友誼" } },
+            { id: 202, q: "When I don't know what to do, I always ask my mother for ________.", zh: "當我不知道該怎麼辦時，我總是向媽媽尋求「建議」。", ans: "B", opts: { A: "complaints", B: "advice", C: "rumors", D: "gossip" }, optZh: { A: "抱怨", B: "建議/忠告", C: "謠言", D: "八卦" } },
+            { id: 203, q: "Tom is going to celebrate his birthday next Saturday. He's going to raise a ________ at his place. It's going to be fun.", zh: "湯姆下週六要慶祝生日。他打算在他家舉辦一場「派對」，一定會很好玩。", ans: "D", opts: { A: "meeting", B: "conference", C: "fund", D: "party" }, optZh: { A: "會議", B: "研討會", C: "基金", D: "派對" } },
+            { id: 204, q: "When I don't know what to do, I ask Donna what I ________ do.", zh: "當我不知道該怎麼做時，我會問唐娜我「應該」怎麼做。", ans: "C", opts: { A: "am", B: "to", C: "should", D: "advice" }, optZh: { A: "是", B: "去", C: "應該", D: "建議" } },
+            { id: 205, q: "Jenny is going to Europe next week. She is so ________ and talks a lot about the trip.", zh: "珍妮下週要去歐洲。她感到非常「興奮」，一直談論這趟旅行。(修飾人感到興奮用 excited)", ans: "A", opts: { A: "excited", B: "exciting", C: "excitement", D: "exercise" }, optZh: { A: "感到興奮的(修飾人)", B: "令人興奮的(修飾事物)", C: "興奮(名詞)", D: "運動" } },
+            { id: 206, q: "Jenny just came back from her trip in Europe. I believe she's going to ________ me a lot of stories.", zh: "珍妮剛從歐洲旅行回來。我相信她將會「告訴/講」給我聽很多故事。(tell + 人 + 故事)", ans: "B", opts: { A: "speak", B: "tell", C: "talk", D: "complain to" }, optZh: { A: "說(語言)", B: "告訴/講(故事)", C: "交談", D: "向...抱怨" } },
+            { id: 207, q: "This Friday is our wedding anniversary. My wife and I are ________ to a restaurant for a ________.", zh: "這週五是我們的結婚紀念日。我和太太要「外出」去餐廳吃一頓大餐。", ans: "B", opts: { A: "coming out", B: "going out", C: "pouring out", D: "rolling out" }, optZh: { A: "出來/出版", B: "外出(約會/吃飯)", C: "傾瀉而出", D: "滾出" } },
+            { id: 208, q: "We haven't decided what we are going to have for dinner. ________ we'll have French food or ________ we'll have ________.", zh: "我們還沒決定晚餐要吃什麼。「也許」我們會吃法國菜，或者「也許」吃別的。", ans: "D", opts: { A: "May, may", B: "Many, much", C: "Mary, merry", D: "Maybe, maybe" }, optZh: { A: "五月/可能(助動詞)", B: "許多", C: "瑪麗/愉快的", D: "也許/可能(副詞)" } },
+            { id: 209, q: "George is a very filial son. He ________ his mother very much.", zh: "喬治是個非常孝順的兒子。他非常「關心」他的母親。(主詞 He 為三單，用 cares about)", ans: "A", opts: { A: "cares about", B: "care about", C: "care for", D: "cares" }, optZh: { A: "關心/在乎(三單)", B: "關心(原形)", C: "照顧(原形)", D: "關心(缺介系詞)" } },
+            { id: 210, q: "I like to have roller coaster ride. It's so ________!", zh: "我喜歡坐雲霄飛車。這真是太「刺激/令人興奮」了！(修飾事物 It 用 exciting)", ans: "D", opts: { A: "excited", B: "excitement", C: "excite", D: "exciting" }, optZh: { A: "感到興奮的", B: "興奮(名詞)", C: "使興奮(動詞)", D: "令人興奮的" } },
+            { id: 211, q: "My uncle is coming to see me from the United States next month. He's coming to ________ me.", zh: "我叔叔下個月要從美國來看我。他要來「拜訪」我。", ans: "C", opts: { A: "show", B: "travel", C: "visit", D: "trip" }, optZh: { A: "展示", B: "旅行", C: "拜訪/探望", D: "旅行(名詞)" } },
+            { id: 212, q: "After the main course, the waiter served us some ________ and ________.", zh: "主菜之後，服務生為我們端上了一些「甜點」和飲料。", ans: "C", opts: { A: "desert", B: "deserted", C: "dessert", D: "deserve" }, optZh: { A: "沙漠/拋棄", B: "荒蕪的", C: "甜點", D: "值得" } },
+            { id: 213, q: "I didn't go home for dinner. I was playing basketball with my classmates until 45 minutes ________.", zh: "我沒有回家吃晚餐。我直到 45 分鐘「以前」都還在跟同學打籃球。(一段時間 + ago)", ans: "C", opts: { A: "before", B: "in the past", C: "ago", D: "previously" }, optZh: { A: "在...之前", B: "在過去", C: "...以前(時間段後)", D: "先前地" } },
+            { id: 214, q: "I don't want to ________. But I can't tell you the truth.", zh: "我不想「說謊」，但我不能告訴你實話。(want to 後接原形動詞 lie)", ans: "D", opts: { A: "lay", B: "lied", C: "lay", D: "lie" }, optZh: { A: "放置/下蛋", B: "說謊(過去式)", C: "放置", D: "說謊(原形)" } },
+            { id: 215, q: "I told him a little ________ because I don't want to hurt his ________.", zh: "我對他說了一個善意的「白色謊言」，因為我不想傷害他的感情。", ans: "C", opts: { A: "black lie", B: "truth", C: "white lie", D: "nice lie" }, optZh: { A: "惡意謊言", B: "真相", C: "善意的謊言", D: "好謊言(非慣用語)" } },
+            { id: 216, q: "The husband has a love affair with other woman. This really ________.", zh: "丈夫和別的女人有外遇。這真的「傷害了他妻子的感情」。", ans: "A", opts: { A: "hurt his wife's feelings", B: "hurt his wife's legs", C: "hurt his wife's mind", D: "hurt his wife's sanity" }, optZh: { A: "傷害他妻子的感情", B: "傷了他妻子的腿", C: "傷了他妻子的心智", D: "傷了他妻子的理智" } },
+            { id: 217, q: "To ________, Aunt May really makes terrible apple pie!", zh: "「說實話」，梅嬸做的蘋果派真的很難吃！(To tell you the truth 慣用語)", ans: "C", opts: { A: "be deceitful", B: "be treacherous", C: "tell you the truth", D: "tell you truth" }, optZh: { A: "欺騙", B: "背叛", C: "老實告訴你", D: "漏掉定冠詞 the" } },
+            { id: 218, q: "The loving mother really ________ her children.", zh: "那位慈愛的母親非常「疼愛/照顧」她的孩子。(主詞 mother 為三單，用 cares for)", ans: "B", opts: { A: "cares", B: "cares for", C: "careful", D: "career" }, optZh: { A: "關心(缺介系詞)", B: "照顧/疼愛", C: "小心的", D: "職業生涯" } },
+            { id: 219, q: "You told your parents you're going to California but you spent this week with your girlfriend in New York. That's really a ________.", zh: "你告訴父母你要去加州，但這週卻跟女朋友待在紐約。這真是個「彌天大謊」。", ans: "D", opts: { A: "white lie", B: "nice lie", C: "friendly lie", D: "big lie" }, optZh: { A: "善意的謊言", B: "好謊言", C: "友善的謊言", D: "大謊言" } },
+            { id: 220, q: "Louis: Where is Benjamin? Sam: I ________ he's at work. He said he might work late today.", zh: "路易斯：班傑明在哪裡？山姆：我「猜」他在上班。他說過今天可能會晚點下班。", ans: "D", opts: { A: "assigned", B: "guest", C: "gate", D: "guess" }, optZh: { A: "指派", B: "客人", C: "大門", D: "猜測" } },
+            { id: 221, q: "Welcome to my birthday party. ________ yourselves!", zh: "歡迎來到我的生日派對。「盡情玩樂」吧！(Enjoy yourselves 固定片語)", ans: "B", opts: { A: "happy", B: "enjoy", C: "laughter", D: "funny" }, optZh: { A: "快樂的", B: "享受(enjoy oneself)", C: "笑聲", D: "滑稽的" } },
+            { id: 222, q: "Mark: How do you like the movie? Robert: ________, it is very long and boring.", zh: "馬克：你覺得這部電影如何？羅伯特：「依我看」，它又長又無聊。", ans: "C", opts: { A: "I know", B: "Come on", C: "In my opinion", D: "In my onion" }, optZh: { A: "我知道", B: "拜託/快點", C: "依我看/在我看來", D: "拼字錯誤(洋蔥)" } },
+            { id: 223, q: "Mark: What did Kevin tell you. Robert: He doesn't want me to tell anyone. It's a ________.", zh: "馬克：凱文告訴你什麼？羅伯特：他不想讓我告訴任何人。這是一個「秘密」。", ans: "B", opts: { A: "serial", B: "secret", C: "secretary", D: "sitcom" }, optZh: { A: "連續劇", B: "秘密", C: "秘書", D: "情境喜劇" } },
+            { id: 224, q: "Frank told me a secret. He didn't want me to tell ________.", zh: "法蘭克告訴我一個秘密。他不想讓我告訴「任何人」。(否定句用 anybody)", ans: "C", opts: { A: "somebody", B: "some bodies", C: "anybody", D: "anybodies" }, optZh: { A: "某人(肯定句)", B: "錯誤拼法", C: "任何人(否定/疑問句)", D: "錯誤拼法" } },
+            { id: 225, q: "I have a problem. Please tell me what I ________ do.", zh: "我有個難題。請告訴我我「應該」怎麼做。", ans: "B", opts: { A: "have", B: "should", C: "want", D: "really" }, optZh: { A: "有", B: "應該", C: "想要", D: "真正地" } },
+            { id: 226, q: "Sean and Ben are going to live in the same apartment. They are going to be ________.", zh: "尚恩和班打算住在同一間公寓裡。他們即將成為「室友」。", ans: "D", opts: { A: "colleagues", B: "husband and wife", C: "foes", D: "roommates" }, optZh: { A: "同事", B: "夫妻", C: "敵人", D: "室友" } },
+            { id: 227, q: "John doesn't like the movies, but he ________ the music.", zh: "約翰不喜歡這部電影，但他喜歡「聽」裡面的音樂。(listen 為不及物動詞，後接受詞需加 to)", ans: "C", opts: { A: "hears", B: "listens", C: "listens to", D: "hears from" }, optZh: { A: "聽到", B: "聽(缺介系詞 to)", C: "聆聽", D: "收到...的來信" } },
+            { id: 228, q: "Denial always does what he wants. He doesn't ________ what others might want to do.", zh: "丹尼爾總是做他自己想做的事。他不「在乎」別人可能想做什麼。", ans: "A", opts: { A: "care about", B: "care for", C: "take care", D: "career" }, optZh: { A: "在乎/關心", B: "照顧/喜歡", C: "保重", D: "事業" } },
+            { id: 229, q: "Peter told his younger brother to stay in school before his parents arrive. I think he gave him a good ________.", zh: "彼得告訴弟弟在父母到達前留在學校。我認為他給了他一個好「建議」。", ans: "B", opts: { A: "story", B: "advice", C: "truth", D: "think" }, optZh: { A: "故事", B: "建議/忠告", C: "真相", D: "思考" } },
+            { id: 230, q: "I didn't like Bill's new car, but I told him I did. I didn't want to ________.", zh: "我不喜歡比爾的新車，但我跟他說我喜歡。我不想「傷害他的感情」。", ans: "C", opts: { A: "care about him", B: "tell him a secret", C: "hurt his feelings", D: "tell him a big lie" }, optZh: { A: "關心他", B: "告訴他秘密", C: "傷害他的感情", D: "對他說大謊" } },
+            { id: 231, q: "We need to be at the office early tomorrow. I ________ we should leave the house at 6:15.", zh: "我們明天需要早點到辦公室。我「想/猜」我們應該 6:15 出門。", ans: "A", opts: { A: "guess", B: "guest", C: "enjoy", D: "supposed" }, optZh: { A: "猜想/認為", B: "客人", C: "享受", D: "假設" } },
+            { id: 232, q: "What do you think of this new schedule? Tell me your ________.", zh: "你覺得這份新時間表如何？告訴我你的「意見」。", ans: "C", opts: { A: "secret", B: "friendship", C: "opinion", D: "onion" }, optZh: { A: "秘密", B: "友誼", C: "意見/看法", D: "洋蔥" } },
+            { id: 233, q: "Please don't bother David right now. He needs to write a ________ for the English class.", zh: "現在請不要打擾大衛。他需要為英文課寫一篇「故事」。", ans: "D", opts: { A: "truth", B: "lie", C: "epic", D: "story" }, optZh: { A: "真相", B: "謊言", C: "史詩", D: "故事" } },
+            { id: 234, q: "Let's wait for a few minutes. ________ Tommy will come.", zh: "我們再等幾分鐘吧。「也許」湯米會來。", ans: "B", opts: { A: "If", B: "Maybe", C: "Maybeline", D: "That" }, optZh: { A: "如果", B: "也許/可能", C: "媚比琳(品牌名)", D: "那個" } },
+            { id: 235, q: "I love you so much. I can't imagine that you hurt me so ________!", zh: "我這麼愛你。我無法想像你竟然傷害我如此「嚴重/深」！(副詞 badly 修飾動詞 hurt)", ans: "A", opts: { A: "badly", B: "worse", C: "terrible", D: "worst" }, optZh: { A: "嚴重地/深深地", B: "更糟的", C: "可怕的", D: "最糟的" } },
+            { id: 236, q: "The couple are getting ________ for the trip. They have everything prepared.", zh: "這對夫妻正在為旅行做「準備」。他們把所有東西都準備好了。(get ready for)", ans: "C", opts: { A: "marks", B: "up", C: "ready", D: "stand by" }, optZh: { A: "記號", B: "起床", C: "準備好的", D: "待命" } },
+            { id: 237, q: "Melissa hasn't washed her clothes for a whole week. Now she has to do her ________.", zh: "梅麗莎整整一週沒洗衣服了。現在她必須洗她的「待洗衣物」。(do one's laundry)", ans: "A", opts: { A: "laundry", B: "dishes", C: "jobs", D: "options" }, optZh: { A: "待洗衣物", B: "盤子", C: "工作", D: "選項" } },
+            { id: 238, q: "Before you go abroad for a trip, you have to put all the things you need in your ________.", zh: "在你出國旅行之前，你必須把所有需要的東西放進你的「行李」裡。", ans: "D", opts: { A: "sucks", B: "suits", C: "lockers", D: "baggage" }, optZh: { A: "糟糕透頂", B: "西裝", C: "置物櫃", D: "行李" } },
+            { id: 239, q: "Nancy's friends are going to celebrate her birthday this afternoon. She ________ that she can finishes her work earlier.", zh: "南西的朋友今天下午要幫她慶生。她「希望」她能早點完成工作。(主詞 She 三單用 hopes)", ans: "A", opts: { A: "hopes", B: "hop", C: "hopeful", D: "hopped" }, optZh: { A: "希望(三單)", B: "單腳跳", C: "充滿希望的", D: "單腳跳(過去式)" } },
+            { id: 240, q: "The ________ woke Nelson up early in the morning, but he was still late for work.", zh: "「鬧鐘」一大早就把尼爾森叫醒了，但他上班還是遲到了。", ans: "B", opts: { A: "siren", B: "alarm clock", C: "arm clock", D: "alen clock" }, optZh: { A: "警笛", B: "鬧鐘", C: "手臂鐘", D: "錯誤拼法" } },
+            { id: 241, q: "Mom's ________ tired and she doesn't want to get up ________ early.", zh: "媽媽「真的」很累，她不想「這麼」早起床。(副詞 really 和 so 修飾形容詞/副詞)", ans: "C", opts: { A: "real/soon", B: "really/soon", C: "really/so", D: "real/so" }, optZh: { A: "真的(形)/很快", B: "真的/很快", C: "真的/如此地", D: "真的(形)/如此" } },
+            { id: 242, q: "Father's going to drive from Santa Monica to Seattle. He will start this long drive with a full tank of ________.", zh: "父親要從聖塔莫尼卡開車到西雅圖。他會加滿一整箱「汽油」開始這趟長途駕駛。", ans: "B", opts: { A: "water", B: "gasoline", C: "juice", D: "gas station" }, optZh: { A: "水", B: "汽油", C: "果汁", D: "加油站" } },
+            { id: 243, q: "He car was moving more and more slowly. Jerry got down the car and checked the gas ________.", zh: "車子開得越來越慢。傑瑞下車檢查了「油量表」。", ans: "A", opts: { A: "gauge", B: "guard", C: "garage", D: "garbage" }, optZh: { A: "測量儀/油量表", B: "警衛", C: "車庫", D: "垃圾" } },
+            { id: 244, q: "Not until the car stopped to move did we ________ that the gasoline tank was almost empty.", zh: "直到車子停止移動，我們才「意識到/發覺」油箱幾乎空了。", ans: "C", opts: { A: "fulfill", B: "reveal", C: "realize", D: "realize" }, optZh: { A: "實現", B: "揭露", C: "意識到/發覺", D: "意識到" } },
+            { id: 245, q: "There is no one living in the building. It is left ________.", zh: "這棟建築物裡沒有人住。它被「空置」在那裡。", ans: "D", opts: { A: "entry", B: "enemy", C: "energy", D: "empty" }, optZh: { A: "入口", B: "敵人", C: "能量", D: "空的" } },
+            { id: 246, q: "We're almost running out of gas. We'd better stop at the next ________.", zh: "我們的汽油快用完了。我們最好在下一間「加油站」停下來。", ans: "C", opts: { A: "police station", B: "gasoline tank", C: "gas station", D: "stationary" }, optZh: { A: "警察局", B: "油箱", C: "加油站", D: "靜止的" } },
+            { id: 247, q: "There is a gas station at the next corner. We can ________ our ________.", zh: "下個轉角就有一家加油站。我們可以把油箱「加滿」。(fill up 加滿)", ans: "A", opts: { A: "fill up", B: "fill in", C: "feel through", D: "feed up" }, optZh: { A: "加滿/填滿", B: "填寫", C: "摸索", D: "厭煩" } },
+            { id: 248, q: "Mandy: Excuse me. Could you please tell me where the ________ is. I want to put on some make up.", zh: "曼蒂：不好意思，請問「洗手間」在哪裡？我想補個妝。", ans: "B", opts: { A: "restaurant", B: "restroom", C: "gents", D: "locker room" }, optZh: { A: "餐廳", B: "洗手間/化妝室", C: "男廁", D: "更衣室" } },
+            { id: 249, q: "Will stays at ________ very often when he's on business because he thinks it's convenient that he can just park his car right down his room.", zh: "威爾出差時很常住在「汽車旅館」，因為他覺得把車直接停在房間樓下很方便。", ans: "B", opts: { A: "lobby", B: "motels", C: "dinners", D: "garage" }, optZh: { A: "大廳", B: "汽車旅館", C: "晚餐", D: "車庫" } },
+            { id: 250, q: "TGI Friday's is a very famous restaurants especially on holidays. You'd better make a ________ beforehand; otherwise you won't have a seat.", zh: "星期五餐廳非常有名，尤其在假日。你最好事先「訂位」，否則會沒有座位。", ans: "C", opts: { A: "preservation", B: "resolution", C: "reservation", D: "recreation" }, optZh: { A: "保存/維護", B: "決心/解析度", C: "預約/訂位", D: "娛樂" } },
+            { id: 251, q: "I'm sorry. Our hotel is full tonight and you didn't make a ________.", zh: "很抱歉，我們飯店今晚客滿了，而您沒有事先「訂房」。", ans: "D", opts: { A: "rumination", B: "meditation", C: "nomination", D: "reservation" }, optZh: { A: "沉思", B: "冥想", C: "提名", D: "預約/訂房" } },
+            { id: 252, q: "When the maid makes bed. She puts a clean ________ on the bed.", zh: "當房務員鋪床時，她會在床上鋪一條乾淨的「床單」。", ans: "A", opts: { A: "sheet", B: "shield", C: "shift", D: "shell" }, optZh: { A: "床單", B: "盾牌", C: "輪班/轉移", D: "貝殼" } },
+            { id: 253, q: "Mother asks my younger brother to ________ before he goes to school.", zh: "媽媽要求我弟弟在上學前「整理他的床鋪」。(make one's bed)", ans: "A", opts: { A: "make his bed", B: "make beds", C: "make his bad", D: "make himself bed" }, optZh: { A: "整理他的床鋪", B: "整理床(無所有格)", C: "拼字錯誤", D: "文法錯誤" } },
+            { id: 254, q: "My neck aches. I think I need softer ________ for my bedroom.", zh: "我脖子痛。我想我臥室需要更柔軟的「枕頭」。", ans: "C", opts: { A: "willow", B: "window", C: "pillows", D: "widow" }, optZh: { A: "柳樹", B: "窗戶", C: "枕頭", D: "寡婦" } },
+            { id: 255, q: "Harry! You'd better put your socks into the ________, or mother will get really angry.", zh: "哈利！你最好把襪子放進「洗臉盆/洗衣籃」裡，不然媽媽會非常生氣。", ans: "D", opts: { A: "wallet", B: "rocket", C: "basin", D: "blanket" }, optZh: { A: "皮夾", B: "火箭", C: "臉盆", D: "毛毯(原題庫答案D)" } },
+            { id: 256, q: "I think I need a sofa. The chair is too ________ for me.", zh: "我想我需要一張沙發。這張椅子對我來說太「硬」了。", ans: "B", opts: { A: "difficult", B: "hard", C: "thick", D: "strong" }, optZh: { A: "困難的", B: "堅硬的", C: "厚的", D: "強壯的" } },
+            { id: 257, q: "At the end of a tiring day, I love to ________ and relax.", zh: "在疲憊的一天結束時，我喜歡「泡個澡」放鬆一下。", ans: "B", opts: { A: "take a taxi", B: "take a bath", C: "take away", D: "take a cab" }, optZh: { A: "搭計程車", B: "泡澡/洗澡", C: "拿走", D: "搭計程車" } },
+            { id: 258, q: "She fill up her ________ and stay in the bath for 15 minutes. She needs to relax.", zh: "她放滿了「浴缸」的水並泡澡 15 分鐘。她需要放鬆。", ans: "C", opts: { A: "gasoline tank", B: "application form", C: "bathtub", D: "tube" }, optZh: { A: "油箱", B: "申請表", C: "浴缸", D: "管子" } },
+            { id: 259, q: "The little baby's legs got hurt by the spoiling water. His mother ________ his legs in the cold eater and carried him to the hospital.", zh: "小寶寶的腿被滾水燙傷了。媽媽用冷水幫他「沖洗/浸泡」雙腿並送他去醫院。", ans: "A", opts: { A: "bathed", B: "laced", C: "baked", D: "burnt" }, optZh: { A: "沖洗/浸泡", B: "繫帶", C: "烘烤", D: "燒傷" } },
+            { id: 260, q: "Walter opened the suitcase and hung up his clothes in the ________.", zh: "華特打開行李箱，把衣服掛進「衣櫥」裡。", ans: "B", opts: { A: "gasoline tank", B: "closet", C: "closed", D: "bathtub" }, optZh: { A: "油箱", B: "衣櫥", C: "關閉的", D: "浴缸" } },
+            { id: 261, q: "Julia has too many clothes. She only hangs up some of the clothes because she doesn't have many ________.", zh: "茱莉亞衣服太多了。她只掛起部分衣服，因為她沒有很多「衣架」。", ans: "C", opts: { A: "singers", B: "strangers", C: "hangers", D: "hungers" }, optZh: { A: "歌手", B: "陌生人", C: "衣架", D: "飢餓" } },
+            { id: 262, q: "After the dinner, the gentleman went to the clerk and pay the ________.", zh: "晚餐過後，那位紳士走到櫃檯前付「帳單」。", ans: "D", opts: { A: "real", B: "beer", C: "peal", D: "bill" }, optZh: { A: "真實的", B: "啤酒", C: "鐘聲", D: "帳單" } },
+            { id: 263, q: "Do you have any dirty clothes? I'm going to do the ________.", zh: "你有任何髒衣服嗎？我要去「洗衣服」了。", ans: "D", opts: { A: "bed", B: "blanket", C: "soap", D: "laundry" }, optZh: { A: "床", B: "毛毯", C: "肥皂", D: "洗衣服(do the laundry)" } },
+            { id: 264, q: "Some people take a lot of ________ when they travel.", zh: "有些人旅行時會帶很多「行李」。(baggage 為不可數名詞)", ans: "C", opts: { A: "motels", B: "alarm clocks", C: "baggage", D: "ends" }, optZh: { A: "汽車旅館", B: "鬧鐘", C: "行李(不可數)", D: "結束" } },
+            { id: 265, q: "I was late this morning. I didn't hear my ________.", zh: "我今天早上遲到了。我沒聽到我的「鬧鐘」聲。", ans: "B", opts: { A: "TV", B: "alarm clock", C: "bill", D: "gauge" }, optZh: { A: "電視", B: "鬧鐘", C: "帳單", D: "儀表" } },
+            { id: 266, q: "Do you usually take a shower or a ________ in the morning?", zh: "你早上通常淋浴還是「泡澡」？(take a bath)", ans: "A", opts: { A: "bath", B: "bathtub", C: "bathe", D: "breath" }, optZh: { A: "洗澡(名詞)", B: "浴缸", C: "洗澡(動詞)", D: "呼吸" } },
+            { id: 267, q: "Peter had to leave his car on the side of the road and walk home because he ________.", zh: "彼得不得不把車留在路邊走路回家，因為他「沒油了」。", ans: "B", opts: { A: "filled up his tank", B: "ran out of gas", C: "bought some gasoline", D: "saw a gas station" }, optZh: { A: "加滿了油箱", B: "用光了汽油", C: "買了一些汽油", D: "看到加油站" } },
+            { id: 268, q: "Please take the clothes out of the suitcase and put them in the ________.", zh: "請把衣服從行李箱拿出來，放進「衣櫥」裡。", ans: "C", opts: { A: "baggage", B: "ladies' room", C: "closet", D: "men's room" }, optZh: { A: "行李", B: "女廁", C: "衣櫥", D: "男廁" } },
+            { id: 269, q: "The children put a lot of water in the ________ and it went all over the floor.", zh: "孩子們在「浴缸」裡放了太多水，結果水滿出來流得滿地都是。", ans: "D", opts: { A: "sheet", B: "hanger", C: "bathroom", D: "bathtub" }, optZh: { A: "床單", B: "衣架", C: "浴室", D: "浴缸" } },
+            { id: 270, q: "Elizabeth only has one more question to answer. She's ________.", zh: "伊莉莎白只剩最後一題要回答了。她「差不多/幾乎」完成了。", ans: "D", opts: { A: "so", B: "ready", C: "pleased", D: "almost" }, optZh: { A: "如此", B: "準備好的", C: "高興的", D: "幾乎/差不多" } },
+            { id: 271, q: "The fish are swimming in a large ________.", zh: "魚兒正在一個大「水族箱/水箱」裡游泳。", ans: "C", opts: { A: "bathe", B: "gauge", C: "tank", D: "bill" }, optZh: { A: "洗澡", B: "儀表", C: "水箱/水族箱", D: "帳單" } },
+            { id: 272, q: "I like to sleep with two ________ under my head.", zh: "我喜歡頭下枕著兩個「枕頭」睡覺。", ans: "B", opts: { A: "blankets", B: "pillows", C: "sheets", D: "hangers" }, optZh: { A: "毛毯", B: "枕頭", C: "床單", D: "衣架" } },
+            { id: 273, q: "I don't like to dance with Jimmy because he always ________ on my foot.", zh: "我不喜歡跟吉米跳舞，因為他總是「踩」到我的腳。", ans: "A", opts: { A: "steps", B: "steeps", C: "steals", D: "skips" }, optZh: { A: "踩/踏", B: "浸泡", C: "偷竊", D: "跳過" } },
+            { id: 274, q: "Mark: You look so ________. Robert: Yes. I didn't study last night and I'm going to have an exam later.", zh: "馬克：你看起來好「擔心/焦慮」。羅伯特：是啊，我昨晚沒讀書，待會就要考試了。", ans: "C", opts: { A: "fairy", B: "bury", C: "worried", D: "worry" }, optZh: { A: "仙女", B: "埋葬", C: "擔心的(形容詞)", D: "擔心(動詞)" } },
+            { id: 275, q: "Be careful or the stamp will ________ to your finger.", zh: "小心一點，不然郵票會「黏」到你的手指上。(will 後接原形 stick)", ans: "A", opts: { A: "stick", B: "staff", C: "stench", D: "stretch" }, optZh: { A: "黏住/刺", B: "員工/拐杖", C: "惡臭", D: "伸展" } },
+            { id: 276, q: "The stamp is ________ to his ________.", zh: "郵票「黏」在他的手指上了。(be stuck to 黏在...上)", ans: "B", opts: { A: "stick", B: "stuck", C: "sticked", D: "sticken" }, optZh: { A: "黏(原形)", B: "黏住的(過去分詞)", C: "錯誤拼法", D: "錯誤拼法" } },
+            { id: 277, q: "The refrigerator is full but I still ________ the milk in it.", zh: "冰箱已經滿了，但我還是把牛奶「塞/放」進去了。(過去式 stuck)", ans: "C", opts: { A: "stick", B: "staff", C: "stuck", D: "stiff" }, optZh: { A: "黏/塞(原形)", B: "員工", C: "塞進(過去式)", D: "僵硬的" } },
+            { id: 278, q: "The drawer is ________. I can't close it.", zh: "抽屜「卡住了」，我關不起來。", ans: "D", opts: { A: "stiff", B: "sniff", C: "fill", D: "stuck" }, optZh: { A: "僵硬的", B: "嗅/聞", C: "填滿", D: "卡住的" } },
+            { id: 279, q: "Just slot the coin into the ________ of the vending machine and it will dispense drinks.", zh: "只要把硬幣投進自動販賣機的「投幣口/開口」，它就會掉出飲料。", ans: "D", opts: { A: "open", B: "opened", C: "oval", D: "opening" }, optZh: { A: "打開", B: "打開的", C: "橢圓形", D: "開口/孔洞" } },
+            { id: 280, q: "I slotted coins into the vending machine. The drink ________ drop into the tray!", zh: "我把硬幣投進自動販賣機。飲料「應該要」掉進取物槽才對！(be supposed to 應該)", ans: "C", opts: { A: "suggests to", B: "suggested to", C: "is supposed to", D: "supposes to" }, optZh: { A: "建議", B: "建議(過去式)", C: "應該/理應", D: "文法錯誤" } },
+            { id: 281, q: "Turn the coin ________ of the vending machine and you will get your money back.", zh: "轉動自動販賣機的「退幣」旋鈕，你就會拿回你的錢。(coin return 退幣口)", ans: "B", opts: { A: "result", B: "return", C: "reveal", D: "retreat" }, optZh: { A: "結果", B: "退回/退幣", C: "揭露", D: "撤退" } },
+            { id: 282, q: "Bill uses a locker at the gym to keep his clothes and stuff in while he swims. A locker is a ________.", zh: "比爾游泳時用健身房的置物櫃放衣服和東西。置物櫃就是一個「小衣櫃」。", ans: "A", opts: { A: "small closet", B: "paint brush", C: "basketball", D: "briefcase" }, optZh: { A: "小衣櫃/置物櫃", B: "油漆刷", C: "籃球", D: "公事包" } },
+            { id: 283, q: "Push the bottom of the vending machine and the drinks will drop into the ________.", zh: "按下自動販賣機的按鈕，飲料就會掉進「托盤/取物槽」裡。", ans: "A", opts: { A: "tray", B: "clay", C: "grey", D: "display" }, optZh: { A: "托盤/取物槽", B: "黏土", C: "灰色", D: "展示" } },
+            { id: 284, q: "I often have some ________ and a cup of coffee to refresh myself.", zh: "我經常吃一些「糖果棒/巧克力棒」和喝一杯咖啡來提神。", ans: "B", opts: { A: "iron bar", B: "candy bar", C: "candid bar", D: "public bar" }, optZh: { A: "鐵棒", B: "糖果棒/巧克力棒", C: "坦白吧", D: "公共酒吧" } },
+            { id: 285, q: "I don't want to have lunch. Just give me a pack of potato ________.", zh: "我不想吃午餐。只要給我一包洋芋「片」就好。(potato chips)", ans: "A", opts: { A: "chips", B: "cheep", C: "chill", D: "cheese" }, optZh: { A: "洋芋片/薯條", B: "吱吱叫", C: "寒冷/放鬆", D: "起司" } },
+            { id: 286, q: "You have bad breath. You'd better brush your teeth after every meal and have some ________.", zh: "你有口臭。你最好每餐飯後刷牙，並嚼一些「口香糖」。", ans: "A", opts: { A: "chewing gum", B: "chewing gun", C: "chewing gym", D: "chewing gents" }, optZh: { A: "口香糖", B: "嚼槍(拼字錯誤)", C: "嚼健身房", D: "嚼紳士" } },
+            { id: 287, q: "The window is stuck. I can't ________ it. Can you help me?", zh: "窗戶卡住了。我沒辦法把窗戶「推上去/抬起」。你能幫我嗎？", ans: "B", opts: { A: "leave", B: "lift", C: "relief", D: "live" }, optZh: { A: "離開", B: "抬起/舉起", C: "緩解", D: "居住" } },
+            { id: 288, q: "I don't have any tools at hand. Maybe we can ________ a screwdriver from Frank.", zh: "我手邊沒有任何工具。也許我們可以向法蘭克「借入」一把螺絲起子。(borrow A from B 向B借A)", ans: "C", opts: { A: "lend", B: "own", C: "borrow", D: "sorrow" }, optZh: { A: "借出", B: "擁有", C: "借入", D: "悲傷" } },
+            { id: 289, q: "Father is going to the convenient store for ________. He smokes all the time.", zh: "父親要去便利商店買「香菸」。他一直都在抽菸。", ans: "D", opts: { A: "bacon", B: "popcorn", C: "fire", D: "cigarettes" }, optZh: { A: "培根", B: "爆米花", C: "火", D: "香菸" } },
+            { id: 290, q: "Tomato sauce, snacks, olive oil, and two packs of bacon. Your ________ is $10.56.", zh: "番茄醬、零食、橄欖油和兩包培根。您的「總金額」是 10.56 美元。", ans: "D", opts: { A: "turtle", B: "totality", C: "tofel", D: "total" }, optZh: { A: "烏龜", B: "全部", C: "托福(拼誤)", D: "總計/總額" } },
+            { id: 291, q: "Customer: Here you are. Ten ninety-nine exactly. Cashier: Thank you. We like to get the ________ amount.", zh: "顧客：給你，剛好十塊九毛九。收銀員：謝謝，我們喜歡收到「剛剛好/精確的」金額。", ans: "C", opts: { A: "extract", B: "exactly", C: "exact", D: "extraordinary" }, optZh: { A: "萃取", B: "精確地(副詞)", C: "精確的/剛好的(形容詞)", D: "非凡的" } },
+            { id: 292, q: "After all the obstacles and difficulties, the prince and the princess are ________ happy together.", zh: "歷經所有的阻礙與困難之後，王子和公主「終於」幸福地在一起了。", ans: "B", opts: { A: "finale", B: "finally", C: "eventual", D: "finely" }, optZh: { A: "結局", B: "終於/最後", C: "最終的(形容詞)", D: "精美地" } },
+            { id: 293, q: "Gary likes basketball. I like volleyball. What is your ________.", zh: "蓋瑞喜歡籃球，我喜歡排球。什麼是你的「最愛」？", ans: "A", opts: { A: "favorite", B: "flavor", C: "fever", D: "familiar" }, optZh: { A: "最喜愛的事物", B: "口味", C: "發燒", D: "熟悉的" } },
+            { id: 294, q: "Football is a very ________ sport in Europe. They play it, watch it from TV and support the team they like.", zh: "足球在歐洲是一項非常「受歡迎的」運動。他們踢足球、看電視轉播並支持喜歡的球隊。", ans: "A", opts: { A: "popular", B: "positive", C: "potential", D: "potent" }, optZh: { A: "受歡迎的/流行的", B: "正面的", C: "潛在的", D: "強有力的" } },
+            { id: 295, q: "People throw away trash here; throw away trash there. They throw trash away ________.", zh: "人們在這裡亂丟垃圾，也在那裡亂丟垃圾。他們「到處」亂丟垃圾。", ans: "B", opts: { A: "manywhere", B: "everywhere", C: "muchwhere", D: "all where" }, optZh: { A: "無此字", B: "到處/處處", C: "無此字", D: "文法錯誤" } },
+            { id: 296, q: "I need to drive home latter. I can only have some ________ drink here.", zh: "我待會需要開車回家。我在這裡只能喝一些「不含酒精的(軟性)」飲料。(soft drink 軟性飲料/汽水)", ans: "C", opts: { A: "tender", B: "popular", C: "soft", D: "gentle" }, optZh: { A: "溫柔的", B: "受歡迎的", C: "軟性的(無酒精飲料)", D: "溫和的" } },
+            { id: 297, q: "I need to lose 10 pounds. Please give me a ________ coke.", zh: "我需要減掉 10 磅。請給我一罐「健怡/無糖」可樂。(diet coke 健怡可樂)", ans: "D", opts: { A: "diary", B: "daily", C: "dairy", D: "diet" }, optZh: { A: "日記", B: "每日的", C: "乳製品", D: "低卡/健怡(diet coke)" } },
+            { id: 298, q: "Don't use that vending machine. It was ________ yesterday.", zh: "不要使用那台自動販賣機。它昨天就「故障」了。(out of order 故障)", ans: "D", opts: { A: "out of sight", B: "out of parts", C: "out of system", D: "out of order" }, optZh: { A: "看不見", B: "缺零件", C: "系統外", D: "故障/失靈" } },
+            { id: 299, q: "I don't like black coffee. Please give me a serving of ________ and sugar.", zh: "我不喜歡黑咖啡。請給我一份「奶精/鮮奶油」和糖。", ans: "A", opts: { A: "cream", B: "scream", C: "oil", D: "topping" }, optZh: { A: "奶精/奶油", B: "尖叫", C: "油", D: "配料" } },
+            { id: 300, q: "There's ________ sugar in a soda pop.", zh: "一罐汽水裡含有「很多」糖。(sugar 為不可數名詞，many 與 quite a few 只能修飾可數名詞，故選 a lot of)", ans: "B", opts: { A: "many", B: "a lot of", C: "quite a few", D: "much a few" }, optZh: { A: "許多(修飾可數)", B: "許多(可數/不可數皆可)", C: "相當多(修飾可數)", D: "錯誤用法" } }
+        ];
+
+        // ============================================================================
+        // 應用程式主控制器
+        // ============================================================================
+        const app = {
+            STORAGE_KEYS: {
+                STATS: 'nco_eng_qstats_v2', // { [id]: { seen: number, attempt: number, wrong: number } }
+                HISTORY: 'nco_eng_history_v2',
+                THEME: 'nco_eng_theme_v2'
+            },
+
+            settings: {
+                mode: 'smart', // 'smart' | 'mistakes_only' | 'sequential' | 'random'
+                rangeStart: 1,
+                rangeEnd: 300,
+                count: 20,
+                shuffleOptions: true,
+                instantFeedback: true,
+                showTranslation: false
+            },
+
+            quiz: {
+                active: false,
+                submitted: false,
+                questions: [],
+                userAnswers: {}, // { idx: 'A' | 'B' | 'C' | 'D' }
+                startTime: null,
+                timerInterval: null,
+                elapsedSeconds: 0
+            },
+
+            tts: {
+                rate: 1.0,
+                rates: [1.0, 0.8, 1.2],
+                activeBtn: null
+            },
+
+            qStats: {}, // 題目出現與錯誤率統計
+            history: [],
+
+            init() {
+                this.loadStorage();
+                this.applyTheme();
+                this.updateHomeStats();
+                lucide.createIcons();
+            },
+
+            loadStorage() {
+                try {
+                    const rawStats = localStorage.getItem(this.STORAGE_KEYS.STATS);
+                    if (rawStats) this.qStats = JSON.parse(rawStats);
+
+                    const rawHist = localStorage.getItem(this.STORAGE_KEYS.HISTORY);
+                    if (rawHist) this.history = JSON.parse(rawHist);
+                } catch (e) {
+                    console.error('Storage load error:', e);
+                }
+            },
+
+            saveStorage() {
+                try {
+                    localStorage.setItem(this.STORAGE_KEYS.STATS, JSON.stringify(this.qStats));
+                    localStorage.setItem(this.STORAGE_KEYS.HISTORY, JSON.stringify(this.history));
+                } catch (e) {
+                    console.error('Storage save error:', e);
+                }
+                this.updateHomeStats();
+            },
+
+            getStat(id) {
+                return this.qStats[id] || { seen: 0, attempt: 0, wrong: 0 };
+            },
+
+            // 計算錯題清單 (wrong > 0)
+            getMistakeIds() {
+                return Object.keys(this.qStats)
+                    .map(Number)
+                    .filter(id => (this.qStats[id]?.wrong || 0) > 0);
+            },
+
+            applyTheme() {
+                const saved = localStorage.getItem(this.STORAGE_KEYS.THEME);
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            },
+
+            toggleTheme() {
+                const isDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem(this.STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+            },
+
+            updateHomeStats() {
+                const seenIds = Object.keys(this.qStats).filter(id => (this.qStats[id]?.seen || 0) > 0);
+                const seenCount = seenIds.length;
+                const unseenCount = Math.max(0, 300 - seenCount);
+                const pct = ((seenCount / 300) * 100).toFixed(1);
+                const mistakeCount = this.getMistakeIds().length;
+
+                document.getElementById('home-coverage-text').textContent = `${seenCount} / 300 題 (${pct}%)`;
+                document.getElementById('home-coverage-bar').style.width = `${pct}%`;
+                document.getElementById('home-unseen-count').textContent = unseenCount;
+                document.getElementById('home-mistake-count').textContent = mistakeCount;
+                document.getElementById('home-history-count').textContent = this.history.length;
+
+                const badge = document.getElementById('mistake-badge');
+                if (mistakeCount > 0) {
+                    badge.textContent = mistakeCount;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+                this.updatePoolHint();
+            },
+
+            switchView(viewName) {
+                this.stopSpeech();
+                ['home', 'quiz', 'browse', 'stats'].forEach(v => {
+                    document.getElementById(`view-${v}`).classList.add('hidden');
+                });
+                document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+                if (viewName === 'browse') {
+                    this.renderBrowseList();
+                } else if (viewName === 'stats') {
+                    this.renderStatsView();
+                } else if (viewName === 'home') {
+                    this.updateHomeStats();
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                lucide.createIcons();
+            },
+
+            goHome() {
+                if (this.quiz.active && !this.quiz.submitted) {
+                    this.confirmQuitQuiz();
+                } else {
+                    this.quiz.active = false;
+                    this.switchView('home');
+                }
+            },
+
+            showModal(title, message, onConfirm = null, extraBtnText = null, onExtra = null) {
+                const modal = document.getElementById('custom-modal');
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-message').textContent = message;
+                const cancelBtn = document.getElementById('modal-cancel');
+                const confirmBtn = document.getElementById('modal-confirm');
+                const extraBtn = document.getElementById('modal-extra');
+
+                if (extraBtnText && onExtra) {
+                    extraBtn.textContent = extraBtnText;
+                    extraBtn.classList.remove('hidden');
+                    extraBtn.onclick = () => {
+                        modal.classList.add('hidden');
+                        onExtra();
+                    };
+                } else {
+                    extraBtn.classList.add('hidden');
+                }
+
+                if (onConfirm) {
+                    cancelBtn.classList.remove('hidden');
+                    cancelBtn.onclick = () => modal.classList.add('hidden');
+                    confirmBtn.onclick = () => {
+                        modal.classList.add('hidden');
+                        onConfirm();
+                    };
+                } else {
+                    cancelBtn.classList.add('hidden');
+                    confirmBtn.onclick = () => modal.classList.add('hidden');
+                }
+                modal.classList.remove('hidden');
+            },
+
+            // ================= 首頁設定操作 =================
+            selectMode(mode) {
+                this.settings.mode = mode;
+                document.querySelectorAll('.mode-card').forEach(card => {
+                    const isSelected = card.dataset.mode === mode;
+                    if (isSelected) {
+                        card.className = 'mode-card p-3.5 rounded-xl border-2 border-military-600 bg-military-50/70 dark:bg-military-900/30 text-left transition flex flex-col gap-1';
+                        card.querySelector('.indicator').classList.replace('bg-transparent', 'bg-military-600');
+                    } else {
+                        card.className = 'mode-card p-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-left transition flex flex-col gap-1';
+                        card.querySelector('.indicator').classList.replace('bg-military-600', 'bg-transparent');
+                    }
+                });
+
+                const rangeSec = document.getElementById('range-section');
+                if (mode === 'mistakes_only') {
+                    rangeSec.classList.add('opacity-40', 'pointer-events-none');
+                } else {
+                    rangeSec.classList.remove('opacity-40', 'pointer-events-none');
+                }
+                this.updatePoolHint();
+            },
+
+            selectRange(start, end, btnEl) {
+                this.settings.rangeStart = start;
+                this.settings.rangeEnd = end;
+                document.getElementById('range-start').value = start;
+                document.getElementById('range-end').value = end;
+
+                document.querySelectorAll('.range-btn').forEach(b => {
+                    b.className = 'range-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+                });
+                if (btnEl) {
+                    btnEl.className = 'range-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-military-600 text-white shadow-xs transition';
+                }
+                this.updatePoolHint();
+            },
+
+            customRangeChanged() {
+                let s = parseInt(document.getElementById('range-start').value) || 1;
+                let e = parseInt(document.getElementById('range-end').value) || 300;
+                s = Math.max(1, Math.min(300, s));
+                e = Math.max(s, Math.min(300, e));
+                document.getElementById('range-start').value = s;
+                document.getElementById('range-end').value = e;
+                this.settings.rangeStart = s;
+                this.settings.rangeEnd = e;
+
+                document.querySelectorAll('.range-btn').forEach(b => {
+                    b.className = 'range-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+                });
+                this.updatePoolHint();
+            },
+
+            selectCount(count, btnEl) {
+                this.settings.count = count;
+                if (count !== 'all') {
+                    document.getElementById('custom-count').value = count;
+                }
+                document.querySelectorAll('.count-btn').forEach(b => {
+                    b.className = 'count-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+                });
+                if (btnEl) {
+                    btnEl.className = 'count-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-military-600 text-white shadow-xs transition';
+                }
+            },
+
+            customCountInput(val) {
+                const num = parseInt(val);
+                if (num > 0) {
+                    this.settings.count = num;
+                    document.querySelectorAll('.count-btn').forEach(b => {
+                        b.className = 'count-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+                    });
+                }
+            },
+
+            updatePoolHint() {
+                const hint = document.getElementById('available-pool-hint');
+                if (this.settings.mode === 'mistakes_only') {
+                    hint.textContent = `錯題本目前共 ${this.getMistakeIds().length} 題`;
+                } else {
+                    const total = this.settings.rangeEnd - this.settings.rangeStart + 1;
+                    hint.textContent = `目前範圍共 ${total} 題`;
+                }
+            },
+
+            // ================= 智慧優先抽題演算法 =================
+            smartSelectQuestions(pool, targetCount) {
+                // 為每一題計算優先權重：
+                // 1. 未曾出現過 (seen === 0) 的題目給予極高基礎分，確保優先被抽出來刷遍題庫
+                // 2. 出現次數越少權重越高：1 / (seen + 1)^2
+                // 3. 錯誤率越高 (wrong / attempt) 或錯誤次數越多，額外給予高權重加成
+                const weightedList = pool.map(item => {
+                    const st = this.getStat(item.id);
+                    const errorRate = st.attempt > 0 ? (st.wrong / st.attempt) : 0;
+
+                    let weight = 1 / Math.pow(st.seen + 1, 2);
+
+                    // 未曾做過的題目給予 8 倍優先權重
+                    if (st.seen === 0) {
+                        weight *= 8;
+                    }
+
+                    // 錯題與高錯誤率加成
+                    if (st.wrong > 0) {
+                        weight += (errorRate * 6) + (st.wrong * 1.5);
+                    }
+
+                    // Efraimidis-Spirakis 加權隨機抽樣公式: u^(1/w)
+                    const u = Math.max(1e-6, Math.random());
+                    const priorityScore = Math.pow(u, 1 / weight);
+                    return { item, priorityScore };
+                });
+
+                weightedList.sort((a, b) => b.priorityScore - a.priorityScore);
+                return weightedList.slice(0, targetCount).map(x => x.item);
+            },
+
+            shuffleArray(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            },
+
+            // ================= 開始整卷測驗 =================
+            startQuiz(overrideQuestions = null) {
+                this.settings.shuffleOptions = document.getElementById('toggle-shuffle-options').checked;
+                this.settings.instantFeedback = document.getElementById('toggle-instant-feedback').checked;
+                this.settings.showTranslation = document.getElementById('toggle-default-translation').checked;
+
+                let pool = [];
+                if (overrideQuestions) {
+                    pool = [...overrideQuestions];
+                } else if (this.settings.mode === 'mistakes_only') {
+                    const mistakeIds = this.getMistakeIds();
+                    if (mistakeIds.length === 0) {
+                        this.showModal('錯題本目前為空', '您目前沒有答錯的題目！建議先使用「智慧優先抽題」進行測驗。');
+                        return;
+                    }
+                    pool = QUESTION_BANK.filter(q => mistakeIds.includes(q.id));
+                } else {
+                    pool = QUESTION_BANK.filter(q => q.id >= this.settings.rangeStart && q.id <= this.settings.rangeEnd);
+                }
+
+                const targetCount = overrideQuestions
+                    ? pool.length
+                    : (this.settings.count === 'all' ? pool.length : Math.min(this.settings.count, pool.length));
+
+                let selectedRaw = [];
+                if (overrideQuestions) {
+                    selectedRaw = this.shuffleArray(pool);
+                } else if (this.settings.mode === 'smart') {
+                    selectedRaw = this.smartSelectQuestions(pool, targetCount);
+                } else if (this.settings.mode === 'mistakes_only') {
+                    selectedRaw = this.smartSelectQuestions(pool, targetCount);
+                } else if (this.settings.mode === 'random') {
+                    selectedRaw = this.shuffleArray(pool).slice(0, targetCount);
+                } else {
+                    // sequential
+                    selectedRaw = pool.slice(0, targetCount);
+                }
+
+                // 記錄每道被抽出題目的出現次數 (seenCount)
+                selectedRaw.forEach(q => {
+                    if (!this.qStats[q.id]) this.qStats[q.id] = { seen: 0, attempt: 0, wrong: 0 };
+                    this.qStats[q.id].seen += 1;
+                });
+                this.saveStorage();
+
+                // 處理每題選項順序與中文釋義對應
+                const keys = ['A', 'B', 'C', 'D'];
+                const preparedQuestions = selectedRaw.map(item => {
+                    const entries = keys.map(k => ({
+                        origKey: k,
+                        text: item.opts[k],
+                        zh: item.optZh ? item.optZh[k] : ''
+                    }));
+                    const finalEntries = this.settings.shuffleOptions ? this.shuffleArray(entries) : entries;
+                    const newOpts = {};
+                    const newOptZh = {};
+                    let newAns = 'A';
+
+                    finalEntries.forEach((entry, idx) => {
+                        const displayKey = keys[idx];
+                        newOpts[displayKey] = entry.text;
+                        newOptZh[displayKey] = entry.zh;
+                        if (entry.origKey === item.ans) {
+                            newAns = displayKey;
+                        }
+                    });
+
+                    return {
+                        id: item.id,
+                        q: item.q,
+                        zh: item.zh || '',
+                        opts: newOpts,
+                        optZh: newOptZh,
+                        ans: newAns
+                    };
+                });
+
+                this.quiz = {
+                    active: true,
+                    submitted: false,
+                    questions: preparedQuestions,
+                    userAnswers: {},
+                    startTime: Date.now(),
+                    elapsedSeconds: 0,
+                    timerInterval: null
+                };
+
+                const modeLabels = {
+                    smart: '智慧優先',
+                    mistakes_only: '錯題特訓',
+                    sequential: '順序練習',
+                    random: '完全隨機'
+                };
+                document.getElementById('quiz-mode-badge').textContent = overrideQuestions ? '錯題重練' : modeLabels[this.settings.mode];
+                document.getElementById('quiz-total-num').textContent = preparedQuestions.length;
+
+                // 重置頂部與底部 UI
+                document.getElementById('quiz-result-banner').classList.add('hidden');
+                document.getElementById('exam-bottom-submit-area').classList.remove('hidden');
+                document.getElementById('question-grid-panel').classList.add('hidden');
+                this.updateTranslateButtonUI();
+                this.updateExamProgress();
+
+                this.startTimer();
+                this.switchView('quiz');
+                this.renderFullExamSheet();
+            },
+
+            startTimer() {
+                if (this.quiz.timerInterval) clearInterval(this.quiz.timerInterval);
+                const timerEl = document.getElementById('quiz-timer');
+                timerEl.textContent = '00:00';
+                this.quiz.timerInterval = setInterval(() => {
+                    this.quiz.elapsedSeconds = Math.floor((Date.now() - this.quiz.startTime) / 1000);
+                    timerEl.textContent = this.formatTime(this.quiz.elapsedSeconds);
+                }, 1000);
+            },
+
+            formatTime(sec) {
+                const m = String(Math.floor(sec / 60)).padStart(2, '0');
+                const s = String(sec % 60).padStart(2, '0');
+                return `${m}:${s}`;
+            },
+
+            // ================= 整卷渲染與單題局部更新 =================
+            renderFullExamSheet() {
+                const container = document.getElementById('exam-questions-stream');
+                container.innerHTML = '';
+                const frag = document.createDocumentFragment();
+
+                this.quiz.questions.forEach((qObj, idx) => {
+                    const card = document.createElement('div');
+                    card.id = `exam-card-${idx}`;
+                    card.className = 'exam-question-card bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 transition-colors';
+                    card.innerHTML = this.buildQuestionCardInnerHTML(qObj, idx);
+                    frag.appendChild(card);
+                });
+
+                container.appendChild(frag);
+                this.renderQuestionGrid();
+                lucide.createIcons();
+            },
+
+            buildQuestionCardInnerHTML(qObj, idx) {
+                const userChoice = this.quiz.userAnswers[idx];
+                const isAnswered = userChoice !== undefined;
+                const showResult = this.quiz.submitted || (isAnswered && this.settings.instantFeedback);
+                const st = this.getStat(qObj.id);
+                const showTrans = this.settings.showTranslation;
+
+                // 狀態標籤
+                let statusBadge = '';
+                if (showResult) {
+                    if (userChoice === qObj.ans) {
+                        statusBadge = `<span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1"><i data-lucide="check" class="w-3.5 h-3.5"></i> 答對</span>`;
+                    } else {
+                        statusBadge = `<span class="px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-1"><i data-lucide="x" class="w-3.5 h-3.5"></i> ${userChoice ? '答錯' : '未作答'}</span>`;
+                    }
+                } else if (st.wrong > 0) {
+                    statusBadge = `<span class="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-[11px] font-semibold">曾錯 ${st.wrong} 次</span>`;
+                } else if (st.seen <= 1) {
+                    statusBadge = `<span class="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 text-[11px] font-semibold">新題目</span>`;
+                }
+
+                // 選項 HTML (每個選項右側皆附獨立語音播放喇叭)
+                const optionsHtml = ['A', 'B', 'C', 'D'].map(key => {
+                    let rowCls = 'option-row flex items-center justify-between gap-2 p-2.5 sm:p-3 rounded-xl border-2 cursor-pointer ';
+                    let badgeCls = 'w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center font-bold text-xs sm:text-sm shrink-0 ';
+
+                    if (showResult) {
+                        rowCls += 'locked ';
+                        if (key === qObj.ans) {
+                            rowCls += 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100';
+                            badgeCls += 'bg-emerald-500 text-white';
+                        } else if (key === userChoice) {
+                            rowCls += 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 text-rose-950 dark:text-rose-100';
+                            badgeCls += 'bg-rose-500 text-white';
+                        } else {
+                            rowCls += 'border-slate-200/60 dark:border-slate-800/60 opacity-60';
+                            badgeCls += 'bg-slate-100 dark:bg-slate-800 text-slate-500';
+                        }
+                    } else if (key === userChoice) {
+                        rowCls += 'border-military-600 bg-military-50/80 dark:bg-military-900/40 text-military-950 dark:text-white';
+                        badgeCls += 'bg-military-600 text-white';
+                    } else {
+                        rowCls += 'border-slate-200 dark:border-slate-800 hover:border-military-400 dark:hover:border-military-600 bg-white dark:bg-slate-900';
+                        badgeCls += 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+                    }
+
+                    const optZhHtml = qObj.optZh[key]
+                        ? `<span class="trans-text ${showTrans ? '' : 'hidden'} text-xs text-slate-500 dark:text-slate-400 ml-1.5 font-normal">(${qObj.optZh[key]})</span>`
+                        : '';
+
+                    // 安全跳脫引號供 onclick 語音朗讀使用
+                    const safeOptText = qObj.opts[key].replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+                    return `
+                        <div onclick="app.selectOption(${idx}, '${key}')" class="${rowCls}">
+                            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                                <span class="${badgeCls}">${key}</span>
+                                <div class="text-sm sm:text-base font-medium leading-snug break-words">
+                                    <span>${qObj.opts[key]}</span>${optZhHtml}
+                                </div>
+                            </div>
+                            <button type="button" onclick="event.stopPropagation(); app.speakText('${safeOptText}', this)" class="p-2 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/60 border border-transparent transition shrink-0" title="聆聽此選項發音">
+                                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                // 詳解提示列
+                let feedbackHtml = '';
+                if (showResult) {
+                    const isCorrect = userChoice === qObj.ans;
+                    feedbackHtml = `
+                        <div class="p-3 rounded-xl text-xs sm:text-sm flex items-start gap-2.5 ${isCorrect ? 'bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/60' : 'bg-rose-50/90 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 border border-rose-200/80 dark:border-rose-800/60'}">
+                            <i data-lucide="${isCorrect ? 'check-circle' : 'info'}" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                            <div class="space-y-1 flex-1">
+                                <div class="font-bold">
+                                    ${isCorrect ? '答對了！' : `正確答案為 (${qObj.ans}) ${qObj.opts[qObj.ans]}`}
+                                </div>
+                                <div class="text-xs opacity-90">${qObj.zh}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // 準備朗讀題幹文字 (若已顯示結果，可將底線替換為正確答案朗讀完整句子)
+                const spokenPrompt = showResult
+                    ? qObj.q.replace(/_{2,}/g, ` ${qObj.opts[qObj.ans]} `)
+                    : qObj.q.replace(/_{2,}/g, ' ... ');
+                const safePromptText = spokenPrompt.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+                return `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-military-600 text-white text-xs font-extrabold">第 ${idx + 1} 題</span>
+                            <span class="text-xs font-semibold text-slate-400">原題庫 #${qObj.id}</span>
+                            ${statusBadge}
+                        </div>
+                        <button type="button" onclick="app.speakText('${safePromptText}', this)" class="px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200/70 dark:border-sky-800/70 text-xs font-bold flex items-center gap-1 transition" title="朗讀題目英文句子">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                            <span>朗讀題目</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <p class="text-base sm:text-lg font-semibold text-slate-900 dark:text-white leading-relaxed select-text">${qObj.q}</p>
+                        <p class="trans-text ${showTrans ? '' : 'hidden'} text-xs sm:text-sm text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/30 px-3 py-2 rounded-lg border border-amber-200/60 dark:border-amber-900/50 leading-relaxed">
+                            <span class="font-bold mr-1">譯：</span>${qObj.zh}
+                        </p>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        ${optionsHtml}
+                    </div>
+
+                    ${feedbackHtml}
+                `;
+            },
+
+            selectOption(idx, key) {
+                if (this.quiz.submitted) return;
+                const alreadyAnswered = this.quiz.userAnswers[idx] !== undefined;
+                if (alreadyAnswered && this.settings.instantFeedback) return;
+
+                this.quiz.userAnswers[idx] = key;
+                const qObj = this.quiz.questions[idx];
+
+                // 即時對答案模式：立即更新該題作答與錯題統計
+                if (this.settings.instantFeedback) {
+                    if (!this.qStats[qObj.id]) this.qStats[qObj.id] = { seen: 1, attempt: 0, wrong: 0 };
+                    this.qStats[qObj.id].attempt += 1;
+                    if (key !== qObj.ans) {
+                        this.qStats[qObj.id].wrong += 1;
+                    }
+                    this.saveStorage();
+                }
+
+                // 僅局部重新渲染該題卡片，不影響捲動位置
+                const card = document.getElementById(`exam-card-${idx}`);
+                if (card) {
+                    card.innerHTML = this.buildQuestionCardInnerHTML(qObj, idx);
+                    lucide.createIcons();
+                }
+
+                this.updateExamProgress();
+                this.renderQuestionGrid();
+            },
+
+            updateExamProgress() {
+                const answered = Object.keys(this.quiz.userAnswers).length;
+                const total = this.quiz.questions.length;
+                document.getElementById('quiz-answered-count').textContent = answered;
+                const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+                document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+
+                const hint = document.getElementById('bottom-status-hint');
+                if (answered === total) {
+                    hint.textContent = `太棒了！全部 ${total} 題皆已作答完畢，請點擊下方按鈕送出考卷。`;
+                    hint.className = 'text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400';
+                } else {
+                    hint.textContent = `目前已完成 ${answered} / ${total} 題（尚有 ${total - answered} 題未作答）。`;
+                    hint.className = 'text-xs sm:text-sm text-slate-500 dark:text-slate-400';
+                }
+            },
+
+            // ================= 中文翻譯即時切換 =================
+            toggleQuizTranslation() {
+                this.settings.showTranslation = !this.settings.showTranslation;
+                this.updateTranslateButtonUI();
+
+                // 直接切換畫面上所有翻譯元素的顯示狀態，保持畫面平滑無閃爍
+                document.querySelectorAll('#exam-questions-stream .trans-text').forEach(el => {
+                    if (this.settings.showTranslation) {
+                        el.classList.remove('hidden');
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                });
+            },
+
+            updateTranslateButtonUI() {
+                const btn = document.getElementById('btn-quiz-translate');
+                const label = document.getElementById('translate-btn-label');
+                if (this.settings.showTranslation) {
+                    btn.className = 'px-2.5 py-1.5 rounded-lg bg-amber-500 text-white border border-amber-500 text-xs font-bold flex items-center gap-1 transition shadow-xs';
+                    label.textContent = '翻譯: 開';
+                } else {
+                    btn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1 transition';
+                    label.textContent = '翻譯: 關';
+                }
+            },
+
+            // ================= 英文語音播放 (Web Speech API) =================
+            speakText(text, btnEl) {
+                if (!('speechSynthesis' in window)) {
+                    this.showModal('不支援語音播放', '您目前的瀏覽器不支援語音合成功能，建議使用 Chrome、Safari 或 Edge 瀏覽器。');
+                    return;
+                }
+
+                window.speechSynthesis.cancel();
+                if (this.tts.activeBtn) {
+                    this.tts.activeBtn.classList.remove('tts-playing');
+                }
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = this.tts.rate;
+
+                // 優先挑選自然的英語語音
+                const voices = window.speechSynthesis.getVoices();
+                const enVoice = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Natural')))
+                    || voices.find(v => v.lang.startsWith('en'));
+                if (enVoice) utterance.voice = enVoice;
+
+                if (btnEl) {
+                    btnEl.classList.add('tts-playing');
+                    this.tts.activeBtn = btnEl;
+                }
+
+                utterance.onend = () => {
+                    if (btnEl) btnEl.classList.remove('tts-playing');
+                    this.tts.activeBtn = null;
+                };
+                utterance.onerror = () => {
+                    if (btnEl) btnEl.classList.remove('tts-playing');
+                    this.tts.activeBtn = null;
+                };
+
+                window.speechSynthesis.speak(utterance);
+            },
+
+            stopSpeech() {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+                if (this.tts.activeBtn) {
+                    this.tts.activeBtn.classList.remove('tts-playing');
+                    this.tts.activeBtn = null;
+                }
+            },
+
+            cycleSpeechRate() {
+                const idx = this.tts.rates.indexOf(this.tts.rate);
+                this.tts.rate = this.tts.rates[(idx + 1) % this.tts.rates.length];
+                document.getElementById('speech-rate-label').textContent = `${this.tts.rate.toFixed(1)}x`;
+            },
+
+            // ================= 題號快速跳轉 =================
+            toggleQuestionGrid() {
+                document.getElementById('question-grid-panel').classList.toggle('hidden');
+            },
+
+            renderQuestionGrid() {
+                const container = document.getElementById('question-grid-buttons');
+                container.innerHTML = '';
+                this.quiz.questions.forEach((q, i) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = i + 1;
+                    btn.onclick = () => {
+                        const target = document.getElementById(`exam-card-${i}`);
+                        if (target) {
+                            target.classList.remove('hidden');
+                            const y = target.getBoundingClientRect().top + window.scrollY - 135;
+                            window.scrollTo({ top: y, behavior: 'smooth' });
+                        }
+                    };
+
+                    const ans = this.quiz.userAnswers[i];
+                    let cls = 'h-8 rounded-lg text-xs font-bold transition ';
+                    if (this.quiz.submitted || (ans !== undefined && this.settings.instantFeedback)) {
+                        cls += ans === q.ans
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-rose-500 text-white';
+                    } else if (ans !== undefined) {
+                        cls += 'bg-military-600 text-white';
+                    } else {
+                        cls += 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200';
+                    }
+                    btn.className = cls;
+                    container.appendChild(btn);
+                });
+            },
+
+            confirmQuitQuiz() {
+                this.showModal('確定要離開試卷？', '目前尚未送出的作答進度將不會計入成績。', () => {
+                    clearInterval(this.quiz.timerInterval);
+                    this.quiz.active = false;
+                    this.switchView('home');
+                });
+            },
+
+            // ================= 送出考卷與原卷批改 =================
+            submitQuiz() {
+                if (this.quiz.submitted) return;
+
+                const total = this.quiz.questions.length;
+                const firstUnansweredIdx = this.quiz.questions.findIndex((_, i) => this.quiz.userAnswers[i] === undefined);
+                const unansweredCount = total - Object.keys(this.quiz.userAnswers).length;
+
+                const finalizeExam = () => {
+                    clearInterval(this.quiz.timerInterval);
+                    this.quiz.submitted = true;
+                    this.quiz.active = false;
+
+                    let correctCount = 0;
+                    this.quiz.questions.forEach((q, idx) => {
+                        const uAns = this.quiz.userAnswers[idx];
+                        const isCorrect = uAns === q.ans;
+                        if (isCorrect) {
+                            correctCount++;
+                        }
+
+                        // 若為模擬考模式 (非即時回饋)，於送出考卷時統一更新錯題統計
+                        if (!this.settings.instantFeedback) {
+                            if (!this.qStats[q.id]) this.qStats[q.id] = { seen: 1, attempt: 0, wrong: 0 };
+                            this.qStats[q.id].attempt += 1;
+                            if (!isCorrect) {
+                                this.qStats[q.id].wrong += 1;
+                            }
+                        }
+                    });
+
+                    const wrongCount = total - correctCount;
+                    const accuracy = Math.round((correctCount / total) * 100);
+                    const durationStr = this.formatTime(this.quiz.elapsedSeconds);
+
+                    // 儲存歷史紀錄
+                    const modeNames = {
+                        smart: '智慧優先',
+                        mistakes_only: '錯題特訓',
+                        sequential: '順序練習',
+                        random: '完全隨機'
+                    };
+                    this.history.unshift({
+                        date: new Date().toLocaleString('zh-TW', { hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+                        mode: modeNames[this.settings.mode] || '整卷測驗',
+                        score: accuracy,
+                        correct: correctCount,
+                        total: total,
+                        duration: durationStr
+                    });
+                    if (this.history.length > 50) this.history.pop();
+                    this.saveStorage();
+
+                    // 顯示頂部成績橫幅並隱藏底部送出鈕
+                    document.getElementById('res-score').textContent = accuracy;
+                    document.getElementById('res-subtitle').textContent = `答對 ${correctCount} / ${total} 題 ・ 耗時 ${durationStr}`;
+                    document.getElementById('res-correct').textContent = correctCount;
+                    document.getElementById('res-wrong').textContent = wrongCount;
+                    document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+
+                    const retryBtn = document.getElementById('btn-retry-wrong');
+                    if (wrongCount > 0) {
+                        retryBtn.classList.remove('hidden');
+                    } else {
+                        retryBtn.classList.add('hidden');
+                    }
+
+                    document.getElementById('filter-wrong-only-exam').checked = false;
+                    document.getElementById('quiz-result-banner').classList.remove('hidden');
+                    document.getElementById('exam-bottom-submit-area').classList.add('hidden');
+
+                    // 重新渲染所有題目卡片顯示批改結果與正解
+                    this.renderFullExamSheet();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                };
+
+                if (unansweredCount > 0) {
+                    this.showModal(
+                        '尚有未作答題目',
+                        `您還有 ${unansweredCount} 題尚未作答，確定要直接送出考卷嗎？`,
+                        finalizeExam,
+                        `跳至第 ${firstUnansweredIdx + 1} 題`,
+                        () => {
+                            const target = document.getElementById(`exam-card-${firstUnansweredIdx}`);
+                            if (target) {
+                                const y = target.getBoundingClientRect().top + window.scrollY - 135;
+                                window.scrollTo({ top: y, behavior: 'smooth' });
+                            }
+                        }
+                    );
+                } else {
+                    finalizeExam();
+                }
+            },
+
+            toggleWrongOnlyInExam() {
+                const wrongOnly = document.getElementById('filter-wrong-only-exam').checked;
+                this.quiz.questions.forEach((q, idx) => {
+                    const card = document.getElementById(`exam-card-${idx}`);
+                    if (!card) return;
+                    const isCorrect = this.quiz.userAnswers[idx] === q.ans;
+                    if (wrongOnly && isCorrect) {
+                        card.classList.add('hidden');
+                    } else {
+                        card.classList.remove('hidden');
+                    }
+                });
+            },
+
+            retryCurrentWrong() {
+                const wrongIds = this.quiz.questions
+                    .filter((q, idx) => this.quiz.userAnswers[idx] !== q.ans)
+                    .map(q => q.id);
+                const rawWrong = QUESTION_BANK.filter(q => wrongIds.includes(q.id));
+                if (rawWrong.length > 0) {
+                    this.startQuiz(rawWrong);
+                }
+            },
+
+            // ================= 題庫總覽與搜尋 =================
+            renderBrowseList() {
+                const keyword = document.getElementById('browse-search-input').value.trim().toLowerCase();
+                const hideAns = document.getElementById('browse-hide-answers').checked;
+                const showTrans = document.getElementById('browse-show-trans').checked;
+                const container = document.getElementById('browse-list-container');
+                container.innerHTML = '';
+
+                const filtered = QUESTION_BANK.filter(item => {
+                    if (!keyword) return true;
+                    if (String(item.id) === keyword || `#${item.id}` === keyword) return true;
+                    if (item.q.toLowerCase().includes(keyword)) return true;
+                    if (item.zh && item.zh.includes(keyword)) return true;
+                    return Object.values(item.opts).some(opt => opt.toLowerCase().includes(keyword));
+                });
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm">找不到符合「${keyword}」的題目</div>`;
+                    return;
+                }
+
+                const frag = document.createDocumentFragment();
+                filtered.forEach(item => {
+                    const st = this.getStat(item.id);
+                    const div = document.createElement('div');
+                    div.className = 'bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5';
+
+                    const safePrompt = (hideAns ? item.q.replace(/_{2,}/g, ' ... ') : item.q.replace(/_{2,}/g, ` ${item.opts[item.ans]} `)).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+                    const optsHtml = ['A', 'B', 'C', 'D'].map(k => {
+                        const isAns = k === item.ans && !hideAns;
+                        const safeOpt = item.opts[k].replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                        const optZhStr = (showTrans && item.optZh && item.optZh[k]) ? `<span class="text-xs opacity-75 ml-1">(${item.optZh[k]})</span>` : '';
+                        return `
+                            <div class="px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center justify-between gap-2 ${isAns ? 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 font-bold' : 'bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300'}">
+                                <span>(${k}) ${item.opts[k]}${optZhStr}</span>
+                                <button type="button" onclick="app.speakText('${safeOpt}', this)" class="p-1 rounded-md text-slate-400 hover:text-sky-600 transition shrink-0" title="發音">
+                                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+
+                    div.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md bg-military-50 dark:bg-military-900/40 text-military-700 dark:text-military-300 text-xs font-bold">#${item.id}</span>
+                                <span class="text-[11px] text-slate-400">出現 ${st.seen} 次${st.wrong > 0 ? `・錯 ${st.wrong} 次` : ''}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                ${hideAns ? `<span class="text-xs text-slate-400">答案已隱藏</span>` : `<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">正解：(${item.ans})</span>`}
+                                <button type="button" onclick="app.speakText('${safePrompt}', this)" class="p-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 hover:bg-sky-100 transition" title="朗讀題目">
+                                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white leading-relaxed">${item.q}</p>
+                        ${showTrans ? `<p class="text-xs text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/30 px-2.5 py-1.5 rounded-lg">${item.zh}</p>` : ''}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optsHtml}</div>
+                    `;
+                    frag.appendChild(div);
+                });
+                container.appendChild(frag);
+                lucide.createIcons();
+            },
+
+            // ================= 錯題本與統計 =================
+            renderStatsView() {
+                const seenCount = Object.keys(this.qStats).filter(id => (this.qStats[id]?.seen || 0) > 0).length;
+                document.getElementById('stats-coverage-detail').textContent = `目前已出現過 ${seenCount} / 300 題（覆蓋率 ${((seenCount / 300) * 100).toFixed(1)}%），系統會自動優先抽出未做過與高錯率題目。`;
+
+                // 依錯誤率與錯誤次數排序
+                const mistakeIds = this.getMistakeIds().sort((a, b) => {
+                    const sa = this.getStat(a);
+                    const sb = this.getStat(b);
+                    const rateA = sa.attempt > 0 ? sa.wrong / sa.attempt : 1;
+                    const rateB = sb.attempt > 0 ? sb.wrong / sb.attempt : 1;
+                    if (rateB !== rateA) return rateB - rateA;
+                    return sb.wrong - sa.wrong;
+                });
+
+                document.getElementById('stats-mistake-badge').textContent = `${mistakeIds.length} 題`;
+                const mContainer = document.getElementById('stats-mistake-list');
+                const btnPractice = document.getElementById('btn-practice-all-mistakes');
+
+                if (mistakeIds.length === 0) {
+                    mContainer.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">太棒了！目前錯題本裡沒有任何錯題。</div>`;
+                    btnPractice.classList.add('opacity-50', 'pointer-events-none');
+                } else {
+                    btnPractice.classList.remove('opacity-50', 'pointer-events-none');
+                    mContainer.innerHTML = '';
+                    mistakeIds.forEach(id => {
+                        const qItem = QUESTION_BANK.find(q => q.id === id);
+                        if (!qItem) return;
+                        const st = this.getStat(id);
+                        const errRate = st.attempt > 0 ? Math.round((st.wrong / st.attempt) * 100) : 100;
+                        const row = document.createElement('div');
+                        row.className = 'p-3.5 sm:p-4 flex items-start justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition';
+                        row.innerHTML = `
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">#${qItem.id}</span>
+                                    <span class="text-xs font-bold text-rose-600 dark:text-rose-400">錯誤 ${st.wrong} 次 (錯誤率 ${errRate}%)</span>
+                                </div>
+                                <p class="text-sm font-medium text-slate-800 dark:text-slate-200">${qItem.q}</p>
+                                <p class="text-xs text-slate-500">${qItem.zh}</p>
+                                <p class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">正解：(${qItem.ans}) ${qItem.opts[qItem.ans]}</p>
+                            </div>
+                            <button onclick="app.removeSingleMistake(${id})" class="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg transition shrink-0" title="移除此錯題">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        `;
+                        mContainer.appendChild(row);
+                    });
+                }
+
+                const hContainer = document.getElementById('stats-history-list');
+                if (this.history.length === 0) {
+                    hContainer.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">尚無測驗紀錄</div>`;
+                } else {
+                    hContainer.innerHTML = '';
+                    this.history.forEach(rec => {
+                        const row = document.createElement('div');
+                        row.className = 'p-3.5 sm:p-4 flex items-center justify-between text-sm';
+                        const scoreColor = rec.score >= 80 ? 'text-emerald-600 dark:text-emerald-400' : (rec.score >= 60 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400');
+                        row.innerHTML = `
+                            <div class="space-y-0.5">
+                                <div class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                                    <span>${rec.mode}</span>
+                                    <span class="text-xs font-normal text-slate-400">${rec.date}</span>
+                                </div>
+                                <div class="text-xs text-slate-500">答對 ${rec.correct}/${rec.total} 題 ・ 耗時 ${rec.duration}</div>
+                            </div>
+                            <div class="text-lg font-extrabold ${scoreColor}">${rec.score}分</div>
+                        `;
+                        hContainer.appendChild(row);
+                    });
+                }
+                lucide.createIcons();
+            },
+
+            startMistakePracticeNow() {
+                this.selectMode('mistakes_only');
+                this.settings.count = 'all';
+                this.startQuiz();
+            },
+
+            removeSingleMistake(id) {
+                if (this.qStats[id]) {
+                    this.qStats[id].wrong = 0;
+                    this.saveStorage();
+                    this.renderStatsView();
+                }
+            },
+
+            clearMistakes() {
+                this.showModal('清空錯題本', '確定要將所有題目的錯誤次數歸零嗎？', () => {
+                    Object.keys(this.qStats).forEach(id => {
+                        this.qStats[id].wrong = 0;
+                    });
+                    this.saveStorage();
+                    this.renderStatsView();
+                });
+            },
+
+            resetSeenStats() {
+                this.showModal('重置出現次數紀錄', '確定要清除「已出現次數」紀錄嗎？重置後全 300 題將重新視為未做過的新題目。', () => {
+                    Object.keys(this.qStats).forEach(id => {
+                        this.qStats[id].seen = 0;
+                    });
+                    this.saveStorage();
+                    this.renderStatsView();
+                });
+            },
+
+            clearHistory() {
+                this.showModal('清除歷史紀錄', '確定要清除所有歷史測驗成績紀錄嗎？', () => {
+                    this.history = [];
+                    this.saveStorage();
+                    this.renderStatsView();
+                });
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // 預先觸發載入語音清單
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+            app.init();
+        });
+    </script>
+</body>
+</html>
